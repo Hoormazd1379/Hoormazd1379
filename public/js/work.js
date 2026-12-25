@@ -1,6 +1,7 @@
 // The word Homarjo loses squares at its lower edge. They fall and pile up on the black block below:
 // that pile is the block's torn top.
 import './gallery.js';
+import './project-sk.js';
 import { buildPictures, readPixels, whenLoaded } from './pictures.js';
 
 const INK = '#000';

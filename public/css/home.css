@@ -20,10 +20,13 @@
 .words { padding-bottom: var(--below-words); }
 .words h1 { margin-bottom: 7px; line-height: 0; }
 .words p a { position: relative; }
-.words p a::after { content: ""; position: absolute; inset: -12px -8px; }
+/* The lines stand close together, so each link takes only the space that is its own. */
+.words p a::after { content: ""; position: absolute; inset: -2px -8px; }
+.words .role a { z-index: 1; }
+.words .role a::after { inset: -12px -8px 0; }
 #name { position: relative; width: var(--name); max-width: none; height: auto; }
 .role { font-size: max(var(--min), 17.5 * var(--u)); line-height: 1.2; }
-.also { font-size: max(var(--min), 16 * var(--u)); line-height: 1.3; color: var(--quiet); }
+.also { font-size: max(var(--min), 16 * var(--u)); line-height: max(1.3em, 24px); color: var(--quiet); text-wrap: balance; }
 
 /* --head: where the middle of the head lies in the drawing. That point stands on the middle line of the page. */
 .picture { position: relative; margin: -12px calc(-1 * var(--edge)) 0; container-type: size; }
@@ -138,7 +141,7 @@
 
 /* Words beside the portrait ------------------------------------------------ */
 @media (min-width: 900px) and (orientation: landscape) {
-  :root { --code: .54; --min: 15px; }
+  :root { --code: .54; }
   /* --unit: 1/130 of the portrait's width. --column: width of the words. --gap: above the buttons and above the logos. */
   .home {
     --unit: 3px; --name: 266px; --column: calc(504 * var(--u)); --row: var(--column); --gap: calc(30 * var(--u));

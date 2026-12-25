@@ -4,7 +4,7 @@ const INK = 0xff000000; // colours as the canvas stores them: alpha, blue, green
 const PAPER = 0xfff7f7f7;
 const PIXEL_RATIO = Math.max(1, Math.min(3, devicePixelRatio || 1));
 const SQUARE = Math.max(1, Math.round((innerWidth < 700 ? 1.5 : 2) * PIXEL_RATIO - 0.01)) / PIXEL_RATIO; // whole screen pixels
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; // the order in which squares open onto the picture
+export const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; // the order in which squares open onto the picture
 
 export const whenLoaded = (image) => (image.complete && image.naturalWidth
   ? Promise.resolve()
@@ -25,7 +25,7 @@ export function readPixels(image, width = image.naturalWidth, height = image.nat
 }
 
 // Atkinson dithering. Returns 1 for every black square. The darkest and the brightest 3% become plain black and white.
-function dither(pixels, width, height) {
+export function dither(pixels, width, height) {
   const count = width * height;
   const light = new Float32Array(count + 2 * width + 2);
   const histogram = new Uint32Array(1025);
@@ -133,6 +133,7 @@ function* build(shot) {
   const finish = () => {
     shot.classList.remove('waiting');
     canvas.remove();
+    shot.dispatchEvent(new Event('built'));
     outOfSight.unobserve(shot);
   };
 

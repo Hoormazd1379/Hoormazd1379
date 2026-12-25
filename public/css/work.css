@@ -1,5 +1,5 @@
 /* --square: one square of the word Homarjo, --squares: how many it is wide (work.html picks the drawing with the same conditions).
-   --sk: one square of the Project SK drawing. --pad: page margin. --air, --inner, --step: white space under the header,
+   --sk: one square of the project:sk drawing. --pad: page margin. --air, --inner, --step: white space under the header,
    inside the black block, and before each section. */
 .work { --squares: 165; --square: 1px; --sk: round(nearest, 1.7px * var(--scale), var(--dot)); --pad: 20px; --air: 52px; --inner: 78px; --step: 132px; overflow-x: hidden; }
 .work :is(h2, h3, h4, b) { font-weight: 600; line-height: 1.05; letter-spacing: -.02em; }
@@ -14,6 +14,7 @@
 
 /* Homarjo ----------------------------------------------------------------- */
 .homarjo { position: relative; overflow-x: clip; }
+.over { position: absolute; left: var(--pad); top: calc(var(--air) - 30px); line-height: 1.2; }
 .word { padding: var(--air) var(--pad) 0; }
 .word img { width: calc(var(--square) * var(--squares)); height: auto; }
 #crumbs { display: none; position: absolute; left: 0; top: 0; max-width: none; pointer-events: none; }
@@ -32,8 +33,15 @@ html:not(.js) .block::before { bottom: calc(100% - 1px); }
 .side h3 { font-size: calc(36 * var(--u)); padding-bottom: .15em; }
 .side h4 { font-size: calc(24 * var(--u)); padding-bottom: .1em; }
 .side p { margin-top: 4px; }
-.drawing { margin: 22px 0 18px; width: calc(var(--sk) * 133); max-width: 100%; }
+.drawing { position: relative; margin: 22px 0 18px; width: calc(var(--sk) * 133); max-width: 100%; }
 .company-games h4 { font-size: calc(44 * var(--u)); letter-spacing: -.03em; }
+.credit { padding-top: 10px; }
+/* project-sk.js turns the letters into a picture from the game. */
+.drawing button { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.drawing button > * { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.drawing button img { visibility: hidden; }
+.drawing.open button img { visibility: visible; }
+.drawing.turned .shot { visibility: hidden; }
 .software li { padding: 20px 0 18px; border-bottom: 1px solid #6e6e6e; }
 .software li:last-child { border: 0; padding-bottom: 0; }
 .software a, .games a, .instagram { display: inline-flex; align-items: center; min-height: 44px; }
@@ -53,10 +61,13 @@ html:not(.js) .block::before { bottom: calc(100% - 1px); }
 .title { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
 .work .title h2 { margin-top: -.12em; padding: 0; text-wrap: balance; }
 .games .title { grid-column: span var(--title); }
+.games .title p { text-wrap: balance; }
 .games h3 { font-size: max(var(--min), 22 * var(--u)); padding-bottom: .2em; }
 .games li { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
 .games li:nth-child(even) .frame { order: 1; }
 .games a { padding: 6px 0; }
+.computer { display: none; margin-top: 6px; color: var(--quiet); }
+@media (max-width: 699px), (pointer: coarse) { .computer { display: block; } }
 .games a::after { content: ""; position: absolute; inset: 0; } /* the whole tile opens the game */
 .games .shot { aspect-ratio: 1; }
 .games .shot img { height: 100%; object-fit: cover; }
@@ -118,7 +129,7 @@ html:not(.js) .block::before { bottom: calc(100% - 1px); }
 @media (min-width: 1800px) { .photos { --height: 250px; } }
 
 /* Before and besides ------------------------------------------------------- */
-.past { padding-bottom: 72px; }
+.past { padding-bottom: 0; }
 .group { margin-top: 26px; border-top: 1px solid var(--ink); padding-top: 12px; }
 .group h3 { font-size: max(var(--min), 22 * var(--u)); padding-bottom: .2em; }
 .group li { padding: 9px 0; line-height: 1.35; }
@@ -133,13 +144,22 @@ html:not(.js) .block::before { bottom: calc(100% - 1px); }
   .group li:first-child { padding-top: 0; }
 }
 
+/* The end: a way to write, and the signature -------------------------------- */
+.bye { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin: calc(var(--step) * .8) var(--pad) calc(var(--step) * .4); border-top: 1px solid var(--ink); padding-top: 26px; }
+.work .bye h2 { padding-bottom: .45em; }
+.bye .mail { display: inline-flex; align-items: center; gap: 11px; min-height: 48px; margin-bottom: 6px; padding: 0 24px; border: 2px solid var(--black); color: var(--black); font-weight: 500; line-height: 1; white-space: nowrap; text-decoration: none; }
+.bye .mail:active { background: var(--black); color: #fff; }
+@media (hover: hover) { .bye .mail:hover { background: var(--black); color: #fff; } }
+.bye img { flex: 0 1 min(33vw, 190px); min-width: 0; height: auto; margin-bottom: -6px; }
+@media (max-width: 600px) { .bye { gap: 10px; } .bye .mail { padding: 0 14px; } }
+
 /* Wide windows --------------------------------------------------------------- */
 @media (min-width: 900px) {
-  :root { --min: 15px; }
   .work { --air: 112px; --inner: 124px; --step: 204px; --pad: round(max(clamp(40px, 5.6vw, 110px), (100vw - 1800px) / 2), 1px); }
   .top a { height: 97px; padding-top: 26px; font-size: max(var(--min), 18 * var(--u)); }
   .top img { width: calc(64 * var(--u)); }
 
+  .over { top: calc(var(--air) - 50px); font-size: calc(clamp(24px, 2vw, 32px) * var(--scale)); }
   .block { margin-top: 56px; padding: 30px var(--pad) 140px; display: grid; grid-template-columns: 1fr 1fr; column-gap: clamp(48px, 7vw, 120px); }
   .intro { grid-column: 1 / -1; }
   .intro p { font-size: calc(clamp(24px, 2vw, 32px) * var(--scale)); line-height: 1.35; max-width: calc(var(--square) * var(--squares)); text-wrap: pretty; } /* as wide as the word */
@@ -155,7 +175,6 @@ html:not(.js) .block::before { bottom: calc(100% - 1px); }
   .software ul { margin-top: 18px; display: grid; align-content: space-between; }
   .software li { padding: 24px 0 22px; }
 
-  .past { padding-bottom: 110px; }
   .past h2 { margin-bottom: 26px; }
   .groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(36px, 5vw, 90px); }
   .group { margin: 0; padding-top: 14px; }
@@ -175,7 +194,7 @@ html:not(.js) .block::before { bottom: calc(100% - 1px); }
   .software ul { margin-top: 12px; }
   .software li { padding: 14px 0 12px; }
 }
-@media (min-width: 1600px) { .past { --min: 16px; font-size: max(var(--min), 16.5 * var(--u)); } }
+@media (min-width: 1600px) { .past { font-size: max(var(--min), 16.5 * var(--u)); } }
 
 /* The word Homarjo takes a little over half of the width, in squares of whole screen pixels. */
 @media (max-resolution: 1.4dppx) { .work { --squares: 110; --square: 1.5px; } }
@@ -193,7 +212,7 @@ html:not(.js) .block::before { bottom: calc(100% - 1px); }
 @media (min-width: 1980px) { .work { --squares: 265; --square: 4px; } }
 
 @media (forced-colors: active) {
-  #word, .top img { forced-color-adjust: none; background: var(--paper); }
+  #word, .top img, .bye img { forced-color-adjust: none; background: var(--paper); }
   #crumbs { display: none !important; }
 }
 /* On paper: black words on white, and nothing torn apart by the end of a page. */

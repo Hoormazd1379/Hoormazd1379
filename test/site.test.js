@@ -62,16 +62,16 @@ test('text is compressed', async () => {
   assert.equal((await get('/work', { headers: { 'accept-encoding': 'br' } })).headers.get('content-encoding'), 'br');
 });
 
-test('the first 24 photos are in the page, the rest waits as a list', async () => {
+test('the first 14 photos are in the page, the rest waits as a list', async () => {
   const read = async () => {
     const html = await (await get('/work')).text();
     return [html.match(/<li><a href="https:\/\/www\.instagram/g).length, JSON.parse(html.match(/id="more-photos">(.*?)<\/script>/s)[1]), html];
   };
   const [count, more, html] = await read();
-  assert.deepEqual([count, more.length], [24, 16]);
-  assert.equal(more[0].alt, photo(25).alt);
+  assert.deepEqual([count, more.length], [14, 26]);
+  assert.equal(more[0].alt, photo(15).alt);
   assert.ok(html.includes('alt="&quot;Quoted&quot; &lt;/script&gt; 1"'));
-  photos = photos.slice(0, 30);
+  photos = photos.slice(0, 18);
   const [all, none] = await read();
-  assert.deepEqual([all, none.length], [30, 0]);
+  assert.deepEqual([all, none.length], [18, 0]);
 });

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const FIRST_PHOTOS = 24; // in the page itself. "Show more" brings the rest.
+const FIRST_PHOTOS = 14; // in the page itself. "Show more" brings the rest.
 
 const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escape = (value) => String(value).replace(/[&<>"']/g, (character) => ESCAPES[character]);

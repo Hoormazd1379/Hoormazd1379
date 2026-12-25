@@ -17,7 +17,7 @@ A team of developers and designers. We build custom software for companies and m
 - **Homarjo AI Suite**: an AI assistant designed to run on a company’s own hardware. A starting point, adapted to each company.
 - **Homarjo Triage**: reads a busy support mailbox, sorts each email and drafts replies. A starting point, adapted to each company.
 - **[Aufgeteilt](https://aufgeteilt.com/)**: our own product, an AI sales assistant that answers email, contacts prospects and keeps the customer list up to date.
-- **Project SK**: our first game, in development for Steam. The name is a working title.
+- **project:sk**: our first game, in development for Steam. The name is a working title.
 
 ## Things you can play
 
