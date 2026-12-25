@@ -1,0 +1,209 @@
+/* --square: one square of the word Homarjo, --squares: how many it is wide (work.html picks the drawing with the same conditions).
+   --sk: one square of the Project SK drawing. --pad: page margin. --air, --inner, --step: white space under the header,
+   inside the black block, and before each section. */
+.work { --squares: 165; --square: 1px; --sk: round(nearest, 1.7px * var(--scale), var(--dot)); --pad: 20px; --air: 52px; --inner: 78px; --step: 132px; overflow-x: hidden; }
+.work :is(h2, h3, h4, b) { font-weight: 600; line-height: 1.05; letter-spacing: -.02em; }
+.work b { line-height: 1.25; letter-spacing: 0; }
+.work h2:not(.word) { font-size: calc(min(36px, 9.2vw) * var(--scale)); padding-bottom: .2em; }
+
+.top { padding: 0 calc(var(--pad) - 12px); }
+.top a { display: inline-flex; align-items: center; gap: 14px; height: 64px; padding: 10px 12px; font-size: max(var(--min), 17 * var(--u)); text-decoration: none; }
+.top a:hover span { text-decoration: underline; }
+.top a:focus-visible { outline-offset: -6px; }
+.top img { width: calc(46 * var(--u)); height: auto; }
+
+/* Homarjo ----------------------------------------------------------------- */
+.homarjo { position: relative; overflow-x: clip; }
+.word { padding: var(--air) var(--pad) 0; }
+.word img { width: calc(var(--square) * var(--squares)); height: auto; }
+#crumbs { display: none; position: absolute; left: 0; top: 0; max-width: none; pointer-events: none; }
+.block { position: relative; margin-top: 44px; background: #000; color: #f7f7f7; padding: 18px var(--pad) 84px; }
+.block :focus-visible { outline-color: #fff; }
+/* The torn edges. With JavaScript the upper one is made of the squares that fall from the word. */
+html:not(.js) .block::before, .block::after { content: ""; position: absolute; left: 0; right: 0; height: calc(var(--square) * 12); background: url(/images/torn-edge.png) 0 0 / calc(var(--square) * 320) 100%; image-rendering: pixelated; }
+html:not(.js) .block::before { bottom: calc(100% - 1px); }
+.block::after { top: calc(100% - 1px); transform: scaleY(-1); }
+.intro p { font-size: max(var(--min), 18 * var(--u)); }
+.role, .kind { color: #bdbdbd; }
+.intro .role { font-size: max(var(--min), 16 * var(--u)); line-height: 1.2; margin-bottom: 6px; }
+.visit { display: inline-flex; align-items: center; min-height: max(44px, 52 * var(--u)); padding: 0 22px; margin-top: 18px; background: #f7f7f7; color: #000; font-weight: 500; font-size: max(var(--min), 16 * var(--u)); line-height: 1; }
+.visit:hover { background: #fff; }
+.side { margin-top: var(--inner); border-top: 1px solid #f7f7f7; padding-top: 14px; }
+.side h3 { font-size: calc(36 * var(--u)); padding-bottom: .15em; }
+.side h4 { font-size: calc(24 * var(--u)); padding-bottom: .1em; }
+.side p { margin-top: 4px; }
+.drawing { margin: 22px 0 18px; width: calc(var(--sk) * 133); max-width: 100%; }
+.company-games h4 { font-size: calc(44 * var(--u)); letter-spacing: -.03em; }
+.software li { padding: 20px 0 18px; border-bottom: 1px solid #6e6e6e; }
+.software li:last-child { border: 0; padding-bottom: 0; }
+.software a, .games a, .instagram { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* A picture that falling squares build once (pictures.js) */
+.shot { position: relative; display: block; overflow: hidden; }
+.shot img { width: 100%; height: auto; }
+.shot canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+@media screen { .shot.waiting img { opacity: 0; } }
+
+.games, .photos, .past { padding: var(--step) var(--pad) 0; }
+
+/* Games: a chequerboard of pictures and words. A new game is one new <li>, nothing else: the grid counts the games
+   and picks its columns (--columns) and the width of the title (--title, in columns) so that every row is full. */
+.games { --columns: 1; --title: 1; --gap: 60px; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: var(--gap); }
+.games ul { display: contents; }
+.title { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+.work .title h2 { margin-top: -.12em; padding: 0; text-wrap: balance; }
+.games .title { grid-column: span var(--title); }
+.games h3 { font-size: max(var(--min), 22 * var(--u)); padding-bottom: .2em; }
+.games li { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.games li:nth-child(even) .frame { order: 1; }
+.games a { padding: 6px 0; }
+.games a::after { content: ""; position: absolute; inset: 0; } /* the whole tile opens the game */
+.games .shot { aspect-ratio: 1; }
+.games .shot img { height: 100%; object-fit: cover; }
+.frame { display: block; border: 1px solid var(--ink); padding: 4px; }
+@media (hover: hover) { .games li:has(a:hover) .frame { outline: 2px solid var(--black); } }
+
+@media (min-width: 700px) { /* 3 columns: 5, 8, 11 games beside a title of one column; 4, 7, 10 of two; 3, 6, 9 under a title of three */
+  .games { --columns: 3; --title: 3; --gap: 40px; row-gap: 92px; }
+  .games:has(li:nth-child(3n+1):last-child) { --title: 2; }
+  .games:has(li:nth-child(3n+2):last-child) { --title: 1; }
+  .games li { display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; gap: 14px; }
+  .games li:nth-child(odd) { justify-content: start; }
+  .games .shot { aspect-ratio: 4 / 3; }
+}
+@media (min-width: 1100px) { /* 4 columns when they come out full: 7, 11 games and a title of one, 6, 10 and a title of two */
+  .work h2:not(.word) { font-size: calc(clamp(32px, 2.7vw, 48px) * var(--scale)); }
+  .games:has(li:nth-child(4n+3):last-child) { --columns: 4; --title: 1; }
+  .games:has(li:nth-child(4n+2):last-child) { --columns: 4; --title: 2; }
+}
+@media (min-width: 1280px) { /* 5 columns when they come out full: 4, 9 games and a title of one, 3, 8 and a title of two */
+  .games { --gap: 34px; row-gap: 104px; }
+  .games:has(li:nth-child(5n+4):last-child) { --columns: 5; --title: 1; }
+  .games:has(li:nth-child(5n+3):last-child) { --columns: 5; --title: 2; }
+}
+@media (min-width: 1360px) { .games { --gap: 44px; } }
+@media (min-width: 1700px) { .games { --gap: 56px; row-gap: 116px; } }
+
+/* Photos: whole pictures in rows of one height, flush at both edges. gallery.js works out the rows; without it the photos wrap like words.
+   --size: height of the rows, 1.2 is 20% higher. --colour: 1 shows the photos in colour, 0 in black and white.
+   --height: the height the rows aim for. --grow: how much wider the title may get so that the first row fits. */
+.photos { --size: 1.2; --colour: 0; --gap: 8px; --height: 105px; --grow: .35; }
+@media (min-width: 360px) { .photos { --height: 125px; } }
+@media (min-width: 600px) { .photos { --height: 170px; } }
+.wall { position: relative; display: flex; flex-wrap: wrap; align-items: start; gap: var(--gap); }
+.wall ul { display: contents; }
+.wall .title { min-width: max-content; }
+.wall li { max-width: 100%; }
+.wall li a { display: block; }
+.wall li a:focus-visible { position: relative; z-index: 1; outline-offset: 2px; }
+.wall img { width: auto; height: calc(var(--height) * var(--size)); filter: grayscale(calc(1 - var(--colour))); }
+@media (hover: hover) { .wall li a:hover { position: relative; z-index: 1; outline: 3px solid var(--black); outline-offset: 2px; } }
+@media screen { /* print keeps the simple rows */
+  .wall.laid-out { display: block; height: var(--all); }
+  .wall.laid-out :is(.title, li) { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); }
+  .wall.laid-out li :is(a, .shot, img) { width: 100%; height: 100%; object-fit: fill; } /* evens out less than a pixel of rounding */
+}
+.instagram { position: relative; gap: 12px; line-height: 1.25; }
+.instagram::after { content: ""; position: absolute; inset: -12px -8px; }
+.more { display: block; min-height: max(44px, 48 * var(--u)); margin: 24px auto 0; padding: 0 22px; border: 1px solid var(--ink); background: none; color: var(--ink); font-weight: 500; font-size: max(var(--min), 16 * var(--u)); line-height: 1; }
+.more[hidden] { display: none; }
+.more:active { background: var(--black); color: #fff; }
+@media (hover: hover) { .more:hover { background: var(--black); color: #fff; } }
+/* The title is as wide as a cell of the games above, so that the first photo stands under a game. */
+@media (min-width: 700px) { .photos { --gap: 12px; --height: 200px; --grow: 0; } .wall .title { width: calc((100% - 80px) / 3 + 28px); } .more { margin-top: 32px; } }
+@media (min-width: 1240px) { .photos { --height: 220px; } }
+@media (min-width: 1280px) { .wall .title { width: calc((100% - 136px) / 5 + 22px); } }
+@media (min-width: 1360px) { .wall .title { width: calc((100% - 176px) / 5 + 32px); } }
+@media (min-width: 1700px) { .wall .title { width: calc((100% - 224px) / 5 + 44px); } }
+@media (min-width: 1800px) { .photos { --height: 250px; } }
+
+/* Before and besides ------------------------------------------------------- */
+.past { padding-bottom: 72px; }
+.group { margin-top: 26px; border-top: 1px solid var(--ink); padding-top: 12px; }
+.group h3 { font-size: max(var(--min), 22 * var(--u)); padding-bottom: .2em; }
+.group li { padding: 9px 0; line-height: 1.35; }
+.group :is(b, .at, .when) { display: block; }
+.when { color: var(--quiet); }
+.pdf { position: relative; white-space: nowrap; }
+.pdf::after { content: ""; position: absolute; inset: -13px -8px; }
+.pdf span { display: inline-block; font-weight: 400; color: var(--quiet); }
+.cv { margin-top: 26px; border-top: 1px solid var(--ink); padding: 12px 0 9px; line-height: 1.35; }
+@media (min-width: 600px) and (max-width: 899px) {
+  .group { display: grid; grid-template-columns: 1fr 2fr; gap: 32px; }
+  .group li:first-child { padding-top: 0; }
+}
+
+/* Wide windows --------------------------------------------------------------- */
+@media (min-width: 900px) {
+  :root { --min: 15px; }
+  .work { --air: 112px; --inner: 124px; --step: 204px; --pad: round(max(clamp(40px, 5.6vw, 110px), (100vw - 1800px) / 2), 1px); }
+  .top a { height: 97px; padding-top: 26px; font-size: max(var(--min), 18 * var(--u)); }
+  .top img { width: calc(64 * var(--u)); }
+
+  .block { margin-top: 56px; padding: 30px var(--pad) 140px; display: grid; grid-template-columns: 1fr 1fr; column-gap: clamp(48px, 7vw, 120px); }
+  .intro { grid-column: 1 / -1; }
+  .intro p { font-size: calc(clamp(24px, 2vw, 32px) * var(--scale)); line-height: 1.35; max-width: calc(var(--square) * var(--squares)); text-wrap: pretty; } /* as wide as the word */
+  .intro .role { font-size: max(var(--min), 19 * var(--u)); line-height: 1.35; margin-block: 8px; }
+  .visit { margin-top: 26px; border: 2px solid #f7f7f7; font-size: max(var(--min), 18 * var(--u)); text-decoration: none; }
+  .visit:active { background: #000; color: #f7f7f7; }
+  @media (hover: hover) { .visit:hover { background: #000; color: #f7f7f7; } }
+  .side h3 { font-size: calc(52 * var(--u)); }
+  .side h4 { font-size: calc(28 * var(--u)); }
+  .drawing { margin: 34px 0 26px; }
+  .company-games h4 { font-size: calc(clamp(60px, 5.8vw, 84px) * var(--scale)); }
+  .software { display: grid; grid-template-rows: auto 1fr; }
+  .software ul { margin-top: 18px; display: grid; align-content: space-between; }
+  .software li { padding: 24px 0 22px; }
+
+  .past { padding-bottom: 110px; }
+  .past h2 { margin-bottom: 26px; }
+  .groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(36px, 5vw, 90px); }
+  .group { margin: 0; padding-top: 14px; }
+  .group h3 { font-size: calc(28 * var(--u)); }
+  .group b { line-height: 1.35; }
+  .at { text-wrap: pretty; }
+  .when { font-variant-numeric: tabular-nums; }
+  .pdf { display: inline-block; }
+  /* The CV closes the first column, level with the end of the longest one. */
+  .groups > * { grid-row: 1; }
+  .group:nth-child(1) { grid-column: 1; padding-bottom: 90px; }
+  .group:nth-child(2) { grid-column: 2; }
+  .group:nth-child(3) { grid-column: 3; }
+  .cv { grid-column: 1; align-self: end; margin: 0; }
+}
+@media (min-width: 900px) and (max-width: 1239px) { /* so that both columns end together */
+  .software ul { margin-top: 12px; }
+  .software li { padding: 14px 0 12px; }
+}
+@media (min-width: 1600px) { .past { --min: 16px; font-size: max(var(--min), 16.5 * var(--u)); } }
+
+/* The word Homarjo takes a little over half of the width, in squares of whole screen pixels. */
+@media (max-resolution: 1.4dppx) { .work { --squares: 110; --square: 1.5px; } }
+@media (min-width: 344px) { .work { --squares: 147; --square: calc(4px / 3); } }
+@media (min-width: 390px) { .work { --squares: 165; --sk: round(nearest, 1.9px * var(--scale), var(--dot)); } }
+@media (min-width: 344px) and (max-resolution: 2.8dppx) { .work { --squares: 147; --square: 1.5px; --sk: round(nearest, 2.1px * var(--scale), var(--dot)); } }
+@media (min-width: 344px) and (max-resolution: 1.4dppx) { .work { --squares: 110; --square: 2px; } }
+@media (min-width: 600px) { .work { --squares: 165; --square: 2px; --sk: round(nearest, 3px * var(--scale), var(--dot)); } }
+@media (min-width: 760px) { .work { --squares: 147; --square: 3px; --sk: round(nearest, 3.7px * var(--scale), var(--dot)); } }
+@media (min-width: 900px) { .work { --squares: 265; --square: 2px; --sk: round(nearest, 3px * var(--scale), var(--dot)); } }
+@media (min-width: 1120px) { .work { --squares: 318; } }
+@media (min-width: 1400px) { .work { --squares: 283; --square: 3px; } }
+@media (min-width: 1700px) { .work { --squares: 318; } }
+@media (min-width: 1800px) { .work { --air: 136px; --inner: 140px; --step: 232px; --sk: round(nearest, 3.9px * var(--scale), var(--dot)); } }
+@media (min-width: 1980px) { .work { --squares: 265; --square: 4px; } }
+
+@media (forced-colors: active) {
+  #word, .top img { forced-color-adjust: none; background: var(--paper); }
+  #crumbs { display: none !important; }
+}
+/* On paper: black words on white, and nothing torn apart by the end of a page. */
+@media print {
+  .block { background: none; color: #000; }
+  .block::after, .more { display: none; }
+  #crumbs { display: none !important; }
+  .role, .kind { color: var(--quiet); }
+  .side { border-color: var(--ink); }
+  .visit { border: 2px solid var(--black); }
+  .games li, .group, .side li, .wall li { break-inside: avoid; }
+  h2, h3, h4 { break-after: avoid; }
+}

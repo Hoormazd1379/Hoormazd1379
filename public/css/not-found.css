@@ -1,0 +1,6 @@
+.not-found { min-height: 100svh; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 20px; text-align: center; }
+.not-found img { width: 120px; height: auto; margin-bottom: 14px; }
+.not-found h1 { font-size: 32px; font-weight: 600; line-height: 1.1; letter-spacing: -.02em; }
+.not-found a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; background: var(--black); color: #fff; font-weight: 500; text-decoration: none; }
+.not-found a:hover { background: var(--ink); text-decoration: underline; }
+@media (forced-colors: active) { .not-found img { forced-color-adjust: none; background: var(--paper); } }

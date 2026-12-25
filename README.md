@@ -1,18 +1,76 @@
-# Hello! My name's Hoormazd!
-I am a computer science student, enthusiast game designer, and developer.
+<p><a href="https://hoormazd.io"><picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset=".github/profile/banner-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset=".github/profile/banner-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset=".github/profile/banner-dark.svg">
+  <img src=".github/profile/banner-light.svg" width="100%" alt="Hoormazd Pirayeshfar: name, signature and portrait in black and white squares">
+</picture></a></p>
 
-You can find me here:
+I’m Hoormazd, co-founder and CTO of [Homarjo](https://homarjo.com/). I also design games, play music and [take photographs](https://www.instagram.com/hoormazd.lens/).
 
-[![Facebook](https://img.shields.io/badge/Facebook-%231877F2.svg?logo=Facebook&logoColor=white)](https://facebook.com/hoormazd.pirayeshfar) [![Instagram](https://img.shields.io/badge/Instagram-%23E4405F.svg?logo=Instagram&logoColor=white)](https://instagram.com/hoormazd.p) [![LinkedIn](https://img.shields.io/badge/LinkedIn-%230077B5.svg?logo=linkedin&logoColor=white)](https://linkedin.com/in/hoormazd-p-896876153) [![Twitter](https://img.shields.io/badge/Twitter-%231DA1F2.svg?logo=Twitter&logoColor=white)](https://twitter.com/HoormazdP) 
+<h3><a href="https://homarjo.com/"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/profile/homarjo-dark.svg">
+  <img src=".github/profile/homarjo-light.svg" width="220" alt="Homarjo">
+</picture></a></h3>
 
-<!-- ## Trophies
-![](https://github-profile-trophy.vercel.app/?username=Hoormazd1379&theme=tokyonight&no-frame=true&no-bg=false&margin-w=4) -->
+A team of developers and designers. We build custom software for companies and make our own games. I look after technology and development, and I write code.
 
-## GitHub Stats :
-![](https://github-readme-streak-stats.herokuapp.com/?user=Hoormazd1379&theme=tokyonight&hide_border=true)<br>
-![](https://github-readme-stats.vercel.app/api/top-langs/?username=Hoormazd1379&theme=tokyonight&hide_border=true&include_all_commits=true&count_private=true&langs_count=10)
+- **Homarjo AI Suite**: an AI assistant designed to run on a company’s own hardware. A starting point, adapted to each company.
+- **Homarjo Triage**: reads a busy support mailbox, sorts each email and drafts replies. A starting point, adapted to each company.
+- **[Aufgeteilt](https://aufgeteilt.com/)**: our own product, an AI sales assistant that answers email, contacts prospects and keeps the customer list up to date.
+- **Project SK**: our first game, in development for Steam. The name is a working title.
 
-## Tech stack
-![C](https://img.shields.io/badge/c-%2300599C.svg?style=flat-square&logo=c&logoColor=white) ![C#](https://img.shields.io/badge/c%23-%23239120.svg?style=flat-square&logo=c-sharp&logoColor=white) ![C++](https://img.shields.io/badge/c++-%2300599C.svg?style=flat-square&logo=c%2B%2B&logoColor=white) ![CSS3](https://img.shields.io/badge/css3-%231572B6.svg?style=flat-square&logo=css3&logoColor=white) ![JavaScript](https://img.shields.io/badge/javascript-%23323330.svg?style=flat-square&logo=javascript&logoColor=%23F7DF1E) ![Java](https://img.shields.io/badge/java-%23ED8B00.svg?style=flat-square&logo=java&logoColor=white) ![HTML5](https://img.shields.io/badge/html5-%23E34F26.svg?style=flat-square&logo=html5&logoColor=white) ![Haskell](https://img.shields.io/badge/Haskell-5e5086?style=flat-square&logo=haskell&logoColor=white) ![LaTeX](https://img.shields.io/badge/latex-%23008080.svg?style=flat-square&logo=latex&logoColor=white) ![Lua](https://img.shields.io/badge/lua-%232C2D72.svg?style=flat-square&logo=lua&logoColor=white) ![PHP](https://img.shields.io/badge/php-%23777BB4.svg?style=flat-square&logo=php&logoColor=white) ![Python](https://img.shields.io/badge/python-3670A0?style=flat-square&logo=python&logoColor=ffdd54) ![Swift](https://img.shields.io/badge/swift-F54A2A?style=flat-square&logo=swift&logoColor=white) ![AWS](https://img.shields.io/badge/AWS-%23FF9900.svg?style=flat-square&logo=amazon-aws&logoColor=white) ![Cloudflare](https://img.shields.io/badge/Cloudflare-F38020?style=flat-square&logo=Cloudflare&logoColor=white) ![Heroku](https://img.shields.io/badge/heroku-%23430098.svg?style=flat-square&logo=heroku&logoColor=white) ![Google Cloud](https://img.shields.io/badge/Google%20Cloud-%234285F4.svg?style=flat-square&logo=google-cloud&logoColor=white) ![Oracle](https://img.shields.io/badge/Oracle-F80000?style=flat-square&logo=oracle&logoColor=white) ![Xamarin](https://img.shields.io/badge/Xamarin-3199DC?style=flat-square&logo=xamarin&logoColor=white) ![Yarn](https://img.shields.io/badge/yarn-%232C8EBB.svg?style=flat-square&logo=yarn&logoColor=white) ![Vue.js](https://img.shields.io/badge/vuejs-%2335495e.svg?style=flat-square&logo=vuedotjs&logoColor=%234FC08D) ![Socket.io](https://img.shields.io/badge/Socket.io-black?style=flat-square&logo=socket.io&badgeColor=010101) ![React](https://img.shields.io/badge/react-%2320232a.svg?style=flat-square&logo=react&logoColor=%2361DAFB) ![React Native](https://img.shields.io/badge/react_native-%2320232a.svg?style=flat-square&logo=react&logoColor=%2361DAFB) ![OpenCV](https://img.shields.io/badge/opencv-%23white.svg?style=flat-square&logo=opencv&logoColor=white) ![NodeJS](https://img.shields.io/badge/node.js-6DA55F?style=flat-square&logo=node.js&logoColor=white) ![jQuery](https://img.shields.io/badge/jquery-%230769AD.svg?style=flat-square&logo=jquery&logoColor=white) ![Flask](https://img.shields.io/badge/flask-%23000.svg?style=flat-square&logo=flask&logoColor=white) ![Django](https://img.shields.io/badge/django-%23092E20.svg?style=flat-square&logo=django&logoColor=white) ![Angular.js](https://img.shields.io/badge/angular.js-%23E23237.svg?style=flat-square&logo=angularjs&logoColor=white) ![.Net](https://img.shields.io/badge/.NET-5C2D91?style=flat-square&logo=.net&logoColor=white) ![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?style=flat-square&logo=docker&logoColor=white) ![Trello](https://img.shields.io/badge/Trello-%23026AA7.svg?style=flat-square&logo=Trello&logoColor=white) ![Raspberry Pi](https://img.shields.io/badge/-RaspberryPi-C51A4A?style=flat-square&logo=Raspberry-Pi) ![Postman](https://img.shields.io/badge/Postman-FF6C37?style=flat-square&logo=postman&logoColor=white) ![Gradle](https://img.shields.io/badge/Gradle-02303A.svg?style=flat-square&logo=Gradle&logoColor=white) ![Vagrant](https://img.shields.io/badge/vagrant-%231563FF.svg?style=flat-square&logo=vagrant&logoColor=white) ![MongoDB](https://img.shields.io/badge/MongoDB-%234ea94b.svg?style=flat-square&logo=mongodb&logoColor=white) ![SQLite](https://img.shields.io/badge/sqlite-%2307405e.svg?style=flat-square&logo=sqlite&logoColor=white)
----
-[![](https://visitcount.itsvg.in/api?id=Hoormazd1379&icon=4&color=1)](https://visitcount.itsvg.in)
+## Things you can play
+
+<p>
+  <a href="https://hoormazd1379.github.io/Stonekeep/"><img src=".github/profile/stonekeep.svg" align="left" width="72" height="72" alt="A castle wall around an @, the sign of a villager"></a>
+  <b>Stonekeep</b>, a desert castle builder. Every villager has traits, moods and memories.<br>
+  <a href="https://hoormazd1379.github.io/Stonekeep/">Play</a> · <a href="https://github.com/Hoormazd1379/Stonekeep">Code</a> · JavaScript, canvas
+  <br clear="left">
+</p>
+
+<p>
+  <a href="https://hoormazd1379.github.io/Unbroken/"><img src=".github/profile/unbroken.svg" align="left" width="72" height="72" alt="A line that joins dots without a break"></a>
+  <b>Unbroken</b>, an endless puzzle: one path, every node, no going back.<br>
+  <a href="https://hoormazd1379.github.io/Unbroken/">Play</a> · <a href="https://github.com/Hoormazd1379/Unbroken">Code</a> · JavaScript, canvas
+  <br clear="left">
+</p>
+
+<p>
+  <a href="https://hoormazd1379.github.io/Deadblock/"><img src=".github/profile/deadblock.svg" align="left" width="72" height="72" alt="A zombie’s round head with two eyes"></a>
+  <b>Deadblock</b>, a zombie survival shooter made in a one-hour game jam, then polished.<br>
+  <a href="https://hoormazd1379.github.io/Deadblock/">Play</a> · <a href="https://github.com/Hoormazd1379/Deadblock">Code</a> · JavaScript, canvas
+  <br clear="left">
+</p>
+
+<p>
+  <a href="https://thecubecollective.net/"><img src=".github/profile/cube.svg" align="left" width="72" height="72" alt="A cube"></a>
+  <b>The Cube Collective</b>, a Minecraft community I co-founded, with an economy that runs on diamonds.<br>
+  <a href="https://thecubecollective.net/">Visit</a> · <a href="https://github.com/Hoormazd1379/the-cube-collective-webserver">Website code</a> · <a href="https://github.com/Hoormazd1379/tcc-diamond-economy">Economy mod</a> · Node, Express, SCSS, Java, Fabric
+  <br clear="left">
+</p>
+
+## On GitHub
+
+My last year, and the languages in my public code.
+
+<p><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Hoormazd1379/Hoormazd1379/activity/activity-dark.svg">
+  <img src="https://raw.githubusercontent.com/Hoormazd1379/Hoormazd1379/activity/activity-light.svg" width="100%" alt="My last year on GitHub: contributions as small squares, piled up week by week">
+</picture></p>
+
+<p><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Hoormazd1379/Hoormazd1379/activity/languages-dark.svg">
+  <img src="https://raw.githubusercontent.com/Hoormazd1379/Hoormazd1379/activity/languages-light.svg" width="100%" alt="The languages in my public code as a bar of squares, mostly JavaScript">
+</picture></p>
+
+## Find me
+
+[hoormazd.io](https://hoormazd.io) · [hi@hoormazd.io](mailto:hi@hoormazd.io)
+
+<p>
+  <a href="https://www.linkedin.com/in/hoormazdp/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/profile/linkedin-dark.svg"><img src=".github/profile/linkedin-light.svg" height="30" alt="LinkedIn"></picture></a>
+  <a href="https://www.instagram.com/hoormazd.p"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/profile/instagram-dark.svg"><img src=".github/profile/instagram-light.svg" height="30" alt="Instagram"></picture></a>
+  <a href="https://twitter.com/HoormazdP"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/profile/x-dark.svg"><img src=".github/profile/x-light.svg" height="30" alt="X"></picture></a>
+</p>
+
+This repository also holds the code of [hoormazd.io](https://hoormazd.io). To run it, you need Node 24: `npm install`, then `npm start`.

@@ -1,0 +1,57 @@
+# Draws the last year and the languages for the profile README. The pictures live alone on the branch "activity".
+name: Profile pictures
+
+on:
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/scripts/*.mjs
+      - .github/workflows/profile-pictures.yml
+
+permissions: {}
+
+concurrency:
+  group: activity
+  cancel-in-progress: false
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Draw
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          node .github/scripts/activity.mjs "$RUNNER_TEMP/pictures"
+          node .github/scripts/languages.mjs "$RUNNER_TEMP/pictures"
+
+      # One commit without a history, replaced only when a picture has changed.
+      - name: Publish
+        env:
+          BRANCH: activity
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          export GIT_INDEX_FILE="$RUNNER_TEMP/index"
+          git --work-tree="$RUNNER_TEMP/pictures" add .
+          new=$(git write-tree)
+          remote=$(git ls-remote origin "refs/heads/$BRANCH")
+          if [ -n "$remote" ]; then
+            git fetch --quiet --depth=1 origin "refs/heads/$BRANCH"
+            if [ "$(git rev-parse 'FETCH_HEAD^{tree}')" = "$new" ]; then
+              echo "Nothing has changed"
+              exit 0
+            fi
+          fi
+          commit=$(git commit-tree "$new" -m "Update the profile pictures")
+          git push --force origin "$commit:refs/heads/$BRANCH"

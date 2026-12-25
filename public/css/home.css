@@ -1,0 +1,188 @@
+/* Two layouts: one centred column on phones, tablets and every upright window,
+   and words beside the portrait on wide landscape windows.
+   Everything drawn in squares keeps its edges on whole screen pixels. */
+
+/* --code: width of the QR code as a share of the portrait. Read by home.js. */
+:root { --code: .7; }
+
+/* --name: width of the name. --row: width of the buttons and of a full row of logos. --logo: one logo.
+   --tap: width of its link. --label: height above a logo, inside its link, where its name appears. */
+.home {
+  --edge: 20px; --columns: 6; --row: calc(100vw - 2 * var(--edge));
+  --logo: calc(15 * round(nearest, 1.6px * var(--scale), var(--dot))); --label: 22px; --above-logos: calc(28px - var(--logo));
+  --tap: round(down, min(var(--logo) + 2 * var(--edge), calc((var(--row) - var(--logo)) / (var(--columns) - 1))), 1px);
+  --name: calc(133px * 4 / 3); --below-words: 12px;
+  overflow-x: hidden;
+}
+
+.card { min-height: 100svh; display: grid; grid-template-rows: auto minmax(183px, 1fr) auto; padding: 18px var(--edge) 14px; }
+.words, .logos { position: relative; z-index: 1; }
+.words { padding-bottom: var(--below-words); }
+.words h1 { margin-bottom: 7px; line-height: 0; }
+.words p a { position: relative; }
+.words p a::after { content: ""; position: absolute; inset: -12px -8px; }
+#name { position: relative; width: var(--name); max-width: none; height: auto; }
+.role { font-size: max(var(--min), 17.5 * var(--u)); line-height: 1.2; }
+.also { font-size: max(var(--min), 16 * var(--u)); line-height: 1.3; color: var(--quiet); }
+
+/* --head: where the middle of the head lies in the drawing. That point stands on the middle line of the page. */
+.picture { position: relative; margin: -12px calc(-1 * var(--edge)) 0; container-type: size; }
+.picture > * { --head: .505; --size: round(down, min(100cqw, 100cqh), 65px); }
+#face { mix-blend-mode: multiply; } /* the paper of the picture is white, the page is not */
+#face, #flip { position: absolute; left: max(0px, round(nearest, 50cqw - var(--head) * var(--size), var(--dot))); bottom: 0; width: var(--size); height: auto; max-width: none; }
+#flip { display: none; padding: 0; border: 0; background: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+#flip canvas { max-width: none; }
+#flip:focus-visible { outline: 0; }
+#flip:focus-visible::after { content: ""; position: absolute; inset: 4px 4px 4px var(--beside, 4px); border: 3px solid var(--black); }
+.live #flip { display: block; }
+.live #face { visibility: hidden; }
+/* The still portrait waits for the script. If the script never comes, it appears by itself. */
+@media (prefers-reduced-motion: no-preference) { .js #face { animation: wait 3s step-end; } }
+@keyframes wait { from { visibility: hidden; } }
+
+/* Without JavaScript the code stands beside the portrait. */
+.code { position: absolute; left: 14px; bottom: 16px; width: 132px; height: auto; }
+@media (max-width: 559.98px) { html:not(.js) #face { left: auto; right: -34px; } }
+
+.reach { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.button { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: max(44px, 48 * var(--u)); border: 2px solid var(--black); color: var(--black); font-weight: 500; font-size: max(var(--min), 16 * var(--u)); line-height: 1; white-space: nowrap; text-decoration: none; }
+.button.work, .button.mail:active { background: var(--black); color: #fff; }
+.button.work:active { background: var(--paper); color: var(--black); }
+@media (hover: hover) {
+  .button.work:hover { background: var(--paper); color: var(--black); }
+  .button.mail:hover { background: var(--black); color: #fff; }
+}
+
+/* --over: how far the tap area of the first and last logo reaches past the row. */
+.logos { --over: calc((var(--logo) - var(--tap)) / 2); grid-column: 1 / -1; margin: var(--above-logos) var(--over) 0; }
+.logos a { position: relative; display: flex; justify-content: center; width: var(--tap); height: calc(var(--label) + var(--logo) + 2px); padding-top: var(--label); color: var(--black); text-decoration: none; }
+.logos .icon { width: var(--logo); height: var(--logo); }
+.logos a:focus-visible { outline: 0; }
+.logos a:focus-visible .icon { outline: 3px solid var(--black); outline-offset: 2px; }
+.label { position: absolute; top: 1px; left: 50%; translate: -50% 0; font-size: max(var(--min), 16 * var(--u)); line-height: 16px; white-space: nowrap; opacity: 0; pointer-events: none; }
+.logos a:focus-visible .label { opacity: 1; }
+@media (hover: hover) {
+  .logos a:hover .label { opacity: 1; }
+  .logos:has(a:hover) a:focus-visible:not(:hover) .label { opacity: 0; }
+}
+/* The names of the outer logos stay inside the row. */
+.social a:first-child .label { left: calc(-1 * var(--over)); translate: none; }
+.payment a:last-child .label { left: auto; right: calc(-1 * var(--over)); translate: none; }
+
+/* The name on phones: as large as the height allows. home.html picks the drawing with the same conditions. */
+@media (max-resolution: 2.8dppx) { .home { --name: calc(119 * 1.5px); } }
+@media (max-resolution: 1.4dppx) and (max-width: 559px) { .home { --logo: 22.5px; } }
+@media (max-height: 498px) { .home { --below-words: 9.5px; --name: 133px; } }
+@media (min-width: 344px) and (min-height: 652px) { .home { --below-words: 14.5px; --name: calc(133px * 5 / 3); } }
+@media (min-width: 344px) and (min-height: 652px) and (max-resolution: 2.8dppx) { .home { --name: calc(148 * 1.5px); } }
+@media (min-width: 344px) and (min-height: 674px) { .home { --below-words: 17px; --name: 266px; } }
+@media (max-width: 374px) { .button.mail .icon { display: none; } }
+@media (max-width: 327px) { .home { --edge: 16px; } .also { letter-spacing: -.016em; } }
+
+/* From here on all logos fit in one row. */
+@media (min-width: 560px) {
+  .home { --columns: 11; --row: min(100vw - 2 * var(--edge), 540 * var(--u)); --logo: calc(15 * round(nearest, 2.4px * var(--scale), 1px)); --label: 28px; --above-logos: calc(40px - var(--logo)); }
+  .reach { max-width: var(--row); }
+  .label { top: 2px; line-height: 20px; }
+}
+
+/* One centred column ------------------------------------------------------ */
+@media (max-width: 899.98px), (orientation: portrait) {
+  .words { text-align: center; }
+  /* Enlarged text may wrap, so nothing gets wider than the window. */
+  .card { grid-template-columns: minmax(0, 1fr); }
+  .reach { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .button { white-space: normal; text-align: center; }
+  .button.mail span { min-width: 0; overflow-wrap: anywhere; line-height: 1.1; }
+  #name { margin-left: round(down, 50% - var(--name) / 2, var(--dot)); }
+  .reach { margin-inline: round(down, 50% - min(50%, var(--row) / 2), var(--dot)); }
+  .logos { --between: round(down, calc((var(--row) - var(--logo)) / (var(--columns) - 1) - var(--tap)), var(--dot)); display: flex; flex-wrap: wrap; justify-content: center; column-gap: var(--between); }
+  .logos div { display: flex; column-gap: var(--between); }
+}
+@media (max-width: 559.98px) { /* five logos above, six below */
+  .social { width: 100%; justify-content: center; }
+  .logos .social a .label { left: 50%; translate: -50% 0; }
+  .gaming a:first-child .label { left: calc(-1 * var(--over)); translate: none; }
+}
+
+/* Large upright windows: words, buttons and logos grow with the name, and the portrait takes the height they leave.
+   The name is 133 squares wide, each of them --square. */
+@media (min-width: 560px) and (orientation: portrait) {
+  .home {
+    --edge: round(max(20px, 4vw), 1px);
+    --square: min(round(nearest, min(88vw, 48svh) / 133, var(--dot)), round(down, (100vw - 2 * var(--edge)) / 133, var(--dot)));
+    --name: calc(133 * var(--square)); --below-words: 0px;
+    /* The buttons are as wide as the logos, which fill --room in whole pixels. */
+    --room: min(100vw - 2 * var(--edge), max(500px, 1.2 * var(--name)));
+    --logo: calc(15 * max(2px, round(nearest, var(--room) / 240, var(--dot))));
+    --tap: calc(var(--logo) + 2 * round(down, ((var(--room) - var(--logo)) / 10 - var(--logo)) / 2, var(--dot)));
+    --row: calc(var(--logo) + 10 * var(--tap));
+    --label: round(max(28px, .055 * var(--name)), 1px); --above-logos: round(.015 * var(--name), 1px);
+  }
+  .card { padding-block: round(.06 * var(--name), 1px) round(.045 * var(--name), 1px); }
+  .words h1 { margin-bottom: calc(.026 * var(--name)); }
+  .role { font-size: max(17px, .045 * var(--name)); }
+  .also { font-size: max(var(--min), .04 * var(--name)); }
+  .picture { margin-top: calc(-.02 * var(--name)); }
+  /* The largest drawing of the portrait that fits in whole pixels. */
+  .picture > * {
+    --space: min(100cqw, 100cqh);
+    --size: max(round(down, var(--space), 162 * var(--dot)), round(down, var(--space), 173 * var(--dot)), round(down, var(--space), 182 * var(--dot)), round(down, var(--space), 186 * var(--dot)), round(down, var(--space), 195 * var(--dot)), round(down, var(--space), 208 * var(--dot)), round(down, var(--space), 216 * var(--dot)), min(round(down, var(--space), 65px), 260px));
+  }
+  .reach { gap: 0 round(.025 * var(--name), 1px); }
+  .logos { --between: 0px; }
+  .button { min-height: round(max(48px, .1 * var(--name)), 1px); gap: .5em; border-width: max(2px, round(.004 * var(--name), 1px)); font-size: max(var(--min), .038 * var(--name)); }
+  .button.mail .icon { --dots: max(2px, round(nearest, var(--name) / 240, var(--dot))); width: calc(10 * var(--dots)); height: calc(8 * var(--dots)); }
+  .label { font-size: max(var(--min), .034 * var(--name)); line-height: 1.2; }
+}
+
+/* Words beside the portrait ------------------------------------------------ */
+@media (min-width: 900px) and (orientation: landscape) {
+  :root { --code: .54; --min: 15px; }
+  /* --unit: 1/130 of the portrait's width. --column: width of the words. --gap: above the buttons and above the logos. */
+  .home {
+    --unit: 3px; --name: 266px; --column: calc(504 * var(--u)); --row: var(--column); --gap: calc(30 * var(--u));
+    --rest: mod(100vw, var(--unit)); --left: calc(round(nearest, clamp(40px, 5.6vw, 110px) - var(--rest), var(--unit)) + var(--rest));
+    position: relative;
+  }
+  /* The words stand in the middle of the window or, in a tall window, beside the head. */
+  .card { grid-template: auto auto auto / 1fr 1fr; align-content: center; gap: 0 10px; width: calc(var(--left) + var(--column)); height: 100svh; min-height: 600px; padding: max(20px, calc(max(100svh, 600px) - 154 * var(--unit))) 0 20px var(--left); }
+  .words { grid-column: 1 / -1; padding: 0; }
+  .words h1 { margin-bottom: 14px; }
+  .role { font-size: max(var(--min), 21 * var(--u)); margin-top: 8px; }
+  .also { font-size: max(var(--min), 18 * var(--u)); }
+  .reach { display: contents; }
+  .button { min-height: max(44px, 54 * var(--u)); margin-top: var(--gap); }
+  .button.work { grid-area: 2 / 1; }
+  .button.mail { grid-area: 2 / 2; }
+  .logos { grid-area: 3 / 1 / auto / -1; display: grid; grid-template-columns: repeat(var(--columns), var(--tap)); justify-content: space-between; margin-top: calc(var(--gap) - var(--label)); }
+  .logos div { display: contents; }
+  .picture { position: absolute; inset: 0 0 auto auto; width: calc(var(--unit) * 130); height: 100svh; min-height: 600px; margin: 0; overflow: hidden; container-type: normal; }
+  #face, #flip, html:not(.js) #face { left: auto; right: 0; width: 100%; }
+  #flip canvas { margin-left: auto; }
+  #flip { --beside: max(4px, calc(var(--left) + var(--column) + 10px - (100vw - var(--unit) * 130))); }
+  .code { left: auto; right: 20px; top: 20px; bottom: auto; mix-blend-mode: multiply; }
+
+  @media (min-width: 1024px) { .home { --unit: 4px; --name: calc(133px * 8 / 3); } }
+  @media (min-width: 1024px) and (max-resolution: 2.8dppx) { .home { --name: calc(142 * 2.5px); } }
+  @media (min-width: 1024px) and (max-resolution: 1.8dppx) { .home { --name: calc(119 * 3px); } }
+  @media (min-width: 1150px) and (min-height: 640px) { .home { --unit: 5px; --name: calc(148 * 3px); --column: calc(89 * var(--unit)); } }
+  @media (min-width: 1366px) and (min-height: 770px) { .home { --unit: 6px; --name: calc(133 * 4px); --gap: calc(36 * var(--u)); } }
+  @media (min-width: 1600px) and (min-height: 900px) {
+    .home { --unit: 7px; --name: calc(125 * 5px); --gap: calc(42 * var(--u)); --logo: calc(15 * round(nearest, 3.2px * var(--scale), 1px)); }
+    .role { font-size: calc(24 * var(--u)); }
+    .also { font-size: max(var(--min), 20 * var(--u)); }
+    .button { min-height: max(44px, 62 * var(--u)); font-size: max(var(--min), 18 * var(--u)); }
+    .label { font-size: max(var(--min), 18 * var(--u)); }
+  }
+  @media (min-width: 1820px) and (min-height: 1030px) { .home { --unit: 8px; --name: calc(142 * 5px); --gap: calc(48 * var(--u)); } }
+}
+
+/* In forced colours the drawings are black on nothing, so they bring their own paper. */
+@media (forced-colors: active) { #name, #face, #flip canvas, .code { forced-color-adjust: none; background: var(--paper); } }
+/* On paper the still portrait takes the place of the moving squares, which keep their size from the screen. */
+@media print {
+  .button.work { background: none; color: var(--black); }
+  .live #flip { display: none; }
+  .live #face { visibility: visible; animation: none; }
+}

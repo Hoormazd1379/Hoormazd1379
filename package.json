@@ -1,51 +1,24 @@
 {
-  "name": "Hoormazd1379",
-  "version": "1.0.0",
-  "main": "app.js",
-  "repository": "https://github.com/Hoormazd1379/Hoormazd1379.git",
-  "author": "Hoormazd Pirayeshfar <hoormazd@pirayeshfar.ch>",
+  "name": "hoormazd.io",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Personal website of Hoormazd Pirayeshfar",
+  "homepage": "https://hoormazd.io/",
+  "repository": "github:Hoormazd1379/Hoormazd1379",
   "license": "MIT",
-  "scripts": {
-    "start": "node app.js",
-    "dev": "nodemon --delay 1 --watch '**/*.js' --ignore public/ app.js",
-    "test": "nyc mocha --exit --timeout 10000",
-    "coverage": "nyc report --reporter=lcov --reporter=text",
-    "ejsc": "node ejs-compile.js"
+  "type": "module",
+  "main": "server/index.js",
+  "engines": {
+    "node": "24.x"
   },
-  "nyc": {
-    "include": [
-      "app.js",
-      "routes/**/*.js",
-      "modules/**/*.js",
-      "models/**/*.js"
-    ],
-    "reporter": [
-      "html",
-      "text"
-    ]
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test test/*.test.js"
   },
   "dependencies": {
-    "chai": "^4.3.7",
-    "chart.js": "^4.3.1",
-    "chartjs-chart-financial": "^0.1.1",
-    "ejs": "^3.1.8",
-    "express": "^4.18.2",
-    "fs-extra": "^11.1.0",
-    "method-override": "^3.0.0",
-    "mocha": "^10.2.0",
-    "mongodb": "^5.6.0",
-    "mongosh": "^1.9.1",
-    "morgan": "^1.10.0",
-    "nodemon": "^2.0.22",
-    "nyc": "^15.1.0",
-    "pg": "^8.11.2",
-    "sinon": "^15.1.0",
-    "socket.io": "^4.7.1",
-    "yarn": "^1.22.19"
-  },
-  "devDependencies": {
-    "cheerio": "^1.0.0-rc.12",
-    "should": "^13.2.3",
-    "supertest": "^6.3.0"
+    "compression": "^1.8.2",
+    "express": "^5.3.0",
+    "sharp": "^0.35.6"
   }
 }
