@@ -1,4 +1,4 @@
-// Keeps small copies of the account's photos in memory and checks for new and deleted posts every three hours.
+// Keeps two copies of each of the account's photos in memory, one for the wall and a large one, and checks for new and deleted posts every three hours.
 // Until the first check is done, and whenever something goes wrong, the photos already on show stay.
 import { createHash } from 'node:crypto';
 import { createApi } from './api.js';
@@ -18,6 +18,9 @@ const MAX_FRESH_ADDRESSES = 20; // per check
 
 export const PHOTO_PATH = '/gallery-photos';
 
+const withName = (key, copy) => ({ ...copy, file: `${key}-${createHash('sha256').update(copy.bytes).digest('hex').slice(0, 12)}.webp` });
+const describeFile = ({ file, width, height }) => ({ src: `${PHOTO_PATH}/${file}`, width, height });
+
 // `apiBase` and `isAllowed` exist for the tests. No setting reaches them, so nothing can send the token to another server.
 export function createFeed({ backup, order = [], env = process.env, log = console, now = Date.now, apiBase, isAllowed = isInstagramAddress }) {
   let secret = null; // set once the token is known, so that say() can hide it
@@ -29,8 +32,8 @@ export function createFeed({ backup, order = [], env = process.env, log = consol
 
   let photos = backup;
   let isLive = false;
-  let pictures = new Map(); // key -> small copy
-  let files = new Map(); // file name -> small copy
+  let pictures = new Map(); // key -> its two copies
+  let files = new Map(); // file name -> one copy
   let lastSuccess = null;
   let isDoubtful = false;
   let failures = 0;
@@ -85,9 +88,8 @@ export function createFeed({ backup, order = [], env = process.env, log = consol
       for (let item = missing.shift(); item; item = missing.shift()) {
         try {
           if (!item.url) throw new FeedError('no-address');
-          const picture = await load(item, signal, budget);
-          const hash = createHash('sha256').update(picture.bytes).digest('hex').slice(0, 12);
-          next.set(item.key, { ...picture, file: `${item.key}-${hash}.webp` });
+          const { wall, large } = await load(item, signal, budget);
+          next.set(item.key, { wall: withName(item.key, wall), large: withName(item.key, large) });
         } catch (error) {
           if (!(error instanceof FeedError)) throw error;
           problems.set(error.message, (problems.get(error.message) ?? 0) + 1);
@@ -102,10 +104,10 @@ export function createFeed({ backup, order = [], env = process.env, log = consol
     if (!next.size || (!isLive && failed > next.size)) throw new FeedError('few-photos', `${next.size} loaded, ${failed} failed`);
 
     pictures = next;
-    files = new Map([...next.values()].map((picture) => [picture.file, picture]));
+    files = new Map([...next.values()].flatMap(({ wall, large }) => [[wall.file, wall], [large.file, large]]));
     photos = wanted.filter((item) => next.has(item.key)).map(({ key, alt, href }) => {
-      const { file, width, height } = next.get(key);
-      return { src: `${PHOTO_PATH}/${file}`, width, height, alt, href };
+      const { wall, large } = next.get(key);
+      return { ...describeFile(wall), alt, href, large: describeFile(large) };
     });
     isLive = true;
     lastSuccess = now();

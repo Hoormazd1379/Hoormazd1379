@@ -44,7 +44,7 @@ html:not(.js) .block::before { bottom: calc(100% - 1px); }
 .drawing.turned .shot { visibility: hidden; }
 .software li { padding: 20px 0 18px; border-bottom: 1px solid #6e6e6e; }
 .software li:last-child { border: 0; padding-bottom: 0; }
-.software a, .games a, .instagram { display: inline-flex; align-items: center; min-height: 44px; }
+.software a, .games a, .lens a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* A picture that falling squares build once (pictures.js) */
 .shot { position: relative; display: block; overflow: hidden; }
@@ -114,19 +114,57 @@ html:not(.js) .block::before { bottom: calc(100% - 1px); }
   .wall.laid-out :is(.title, li) { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); }
   .wall.laid-out li :is(a, .shot, img) { width: 100%; height: 100%; object-fit: fill; } /* evens out less than a pixel of rounding */
 }
-.instagram { position: relative; gap: 12px; line-height: 1.25; }
-.instagram::after { content: ""; position: absolute; inset: -12px -8px; }
-.more { display: block; min-height: max(44px, 48 * var(--u)); margin: 24px auto 0; padding: 0 22px; border: 1px solid var(--ink); background: none; color: var(--ink); font-weight: 500; font-size: max(var(--min), 16 * var(--u)); line-height: 1; }
+.lens { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.lens a { position: relative; gap: 12px; line-height: 1.25; }
+.lens a::after { content: ""; position: absolute; inset: -6px -8px; }
+.ends { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
+.more { display: flex; align-items: center; justify-content: center; gap: 11px; min-height: max(44px, 48 * var(--u)); padding: 0 22px; border: 1px solid var(--ink); background: none; color: var(--ink); font-weight: 500; font-size: max(var(--min), 16 * var(--u)); line-height: 1; text-decoration: none; }
 .more[hidden] { display: none; }
 .more:active { background: var(--black); color: #fff; }
 @media (hover: hover) { .more:hover { background: var(--black); color: #fff; } }
+@media (max-width: 599px) { .ends { flex-direction: column; width: max-content; max-width: 100%; margin-inline: auto; } }
+@media (max-width: 350px) { .ends .more { padding: 0 12px; } .ends .icon { display: none; } }
 /* The title is as wide as a cell of the games above, so that the first photo stands under a game. */
-@media (min-width: 700px) { .photos { --gap: 12px; --height: 200px; --grow: 0; } .wall .title { width: calc((100% - 80px) / 3 + 28px); } .more { margin-top: 32px; } }
+@media (min-width: 700px) { .photos { --gap: 12px; --height: 200px; --grow: 0; } .wall .title { width: calc((100% - 80px) / 3 + 28px); } .ends { margin-top: 32px; } }
 @media (min-width: 1240px) { .photos { --height: 220px; } }
 @media (min-width: 1280px) { .wall .title { width: calc((100% - 136px) / 5 + 22px); } }
 @media (min-width: 1360px) { .wall .title { width: calc((100% - 176px) / 5 + 32px); } }
 @media (min-width: 1700px) { .wall .title { width: calc((100% - 224px) / 5 + 44px); } }
 @media (min-width: 1800px) { .photos { --height: 250px; } }
+
+/* One photo, whole, large and in its own colours. White, because many of the files have a white border. */
+.large { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; padding: 0; border: 0; overflow: hidden; overscroll-behavior: contain; touch-action: pan-y pinch-zoom; background: #fff; color: var(--ink); }
+.large::backdrop { background: #fff; }
+html:has(.large[open]) { overflow: hidden; scrollbar-gutter: stable; }
+.large .stage { position: absolute; inset: 52px 0 64px; display: grid; place-items: center; }
+.large .stage img { width: var(--w); height: var(--h); max-width: none; }
+.large button { display: grid; place-items: center; min-width: 48px; min-height: 48px; padding: 0; border: 0; background: none; }
+.large:focus-visible { outline: none; } /* it holds the focus until the first Tab */
+.large :focus-visible { outline-offset: -4px; }
+.large .close { position: absolute; z-index: 1; right: 4px; top: 2px; }
+.large .bar { position: absolute; left: 0; right: 0; bottom: 8px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 4px; font-size: var(--min); }
+.large .previous { justify-self: start; }
+.large .next { justify-self: end; }
+.large .bar p { display: flex; align-items: center; gap: 18px; }
+.large .count { display: block; min-width: 8ch; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.large .post { display: grid; place-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--ink); white-space: nowrap; font-weight: 500; text-decoration: none; }
+.large .post:active { background: var(--black); color: #fff; }
+@media (hover: hover) { .large .post:hover { background: var(--black); color: #fff; } .large button:hover svg { transform: scale(1.18); } }
+@media (max-width: 374px) { .large .bar p { gap: 0; } .large .count { position: absolute; width: 1px; min-width: 0; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-height: 480px) and (orientation: landscape) { /* a phone on its side, with room for the iPhone's home bar */
+  .large .stage { inset: 6px 60px 66px; }
+  .large .bar { inset: 60px 0 16px; padding: 0; }
+  .large .bar p { grid-column: 2; align-self: end; }
+  .large :is(.previous, .next) { width: 60px; height: 100%; }
+}
+@media (min-width: 900px) and (min-height: 481px) and (orientation: landscape) and (hover: hover) { /* the whole side of the screen is the button */
+  .large .stage { inset: 44px 88px 56px; }
+  .large .bar { bottom: 4px; }
+  .large .bar p { grid-column: 2; }
+  .large :is(.previous, .next) { position: fixed; top: 60px; bottom: 60px; width: 88px; }
+  .large .previous { left: 0; }
+  .large .next { right: 0; }
+}
 
 /* Before and besides ------------------------------------------------------- */
 .past { padding-bottom: 0; }
@@ -218,7 +256,7 @@ html:not(.js) .block::before { bottom: calc(100% - 1px); }
 /* On paper: black words on white, and nothing torn apart by the end of a page. */
 @media print {
   .block { background: none; color: #000; }
-  .block::after, .more { display: none; }
+  .block::after, .more, .large { display: none; }
   #crumbs { display: none !important; }
   .role, .kind { color: var(--quiet); }
   .side { border-color: var(--ink); }

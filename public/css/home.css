@@ -5,12 +5,13 @@
 /* --code: width of the QR code as a share of the portrait. Read by home.js. */
 :root { --code: .7; }
 
-/* --name: width of the name. --row: width of the buttons and of a full row of logos. --logo: one logo.
-   --tap: width of its link. --label: height above a logo, inside its link, where its name appears. */
+/* --name: width of the name. --row: width of the buttons and of the row of logos. --logo: one logo.
+   --tap: width of its link. The links stand side by side without a gap, so no press falls between two of them.
+   --label: height above a logo, inside its link, where its name appears. --below-logo: height below it. */
 .home {
-  --edge: 20px; --columns: 6; --row: calc(100vw - 2 * var(--edge));
-  --logo: calc(15 * round(nearest, 1.6px * var(--scale), var(--dot))); --label: 22px; --above-logos: calc(28px - var(--logo));
-  --tap: round(down, min(var(--logo) + 2 * var(--edge), calc((var(--row) - var(--logo)) / (var(--columns) - 1))), 1px);
+  --edge: 14px; --columns: 11; --row: calc(100vw - 2 * var(--edge));
+  --logo: calc(15 * round(nearest, 1.6px * var(--scale), var(--dot))); --label: 22px; --below-logo: 14px; --above-logos: calc(28px - var(--logo));
+  --tap: round(down, min(var(--logo) + 40px, calc((var(--row) - var(--logo)) / (var(--columns) - 1))), var(--dot));
   --name: calc(133px * 4 / 3); --below-words: 12px;
   overflow-x: hidden;
 }
@@ -57,13 +58,13 @@
 }
 
 /* --over: how far the tap area of the first and last logo reaches past the row. */
-.logos { --over: calc((var(--logo) - var(--tap)) / 2); grid-column: 1 / -1; margin: var(--above-logos) var(--over) 0; }
-.logos a { position: relative; display: flex; justify-content: center; width: var(--tap); height: calc(var(--label) + var(--logo) + 2px); padding-top: var(--label); color: var(--black); text-decoration: none; }
+.logos { --over: calc((var(--logo) - var(--tap)) / 2); grid-column: 1 / -1; margin: var(--above-logos) var(--over) calc(2px - var(--below-logo)); }
+.logos a { position: relative; display: flex; justify-content: center; width: var(--tap); height: calc(var(--label) + var(--logo) + var(--below-logo)); padding-top: var(--label); color: var(--black); text-decoration: none; }
 .logos .icon { width: var(--logo); height: var(--logo); }
 .logos a:focus-visible { outline: 0; }
 .logos a:focus-visible .icon { outline: 3px solid var(--black); outline-offset: 2px; }
 .label { position: absolute; top: 1px; left: 50%; translate: -50% 0; font-size: max(var(--min), 16 * var(--u)); line-height: 16px; white-space: nowrap; opacity: 0; pointer-events: none; }
-.logos a:focus-visible .label { opacity: 1; }
+.logos a:focus-visible .label, .logos a:active .label { opacity: 1; } /* under a finger the name says which one you are about to open */
 @media (hover: hover) {
   .logos a:hover .label { opacity: 1; }
   .logos:has(a:hover) a:focus-visible:not(:hover) .label { opacity: 0; }
@@ -80,11 +81,10 @@
 @media (min-width: 344px) and (min-height: 652px) and (max-resolution: 2.8dppx) { .home { --name: calc(148 * 1.5px); } }
 @media (min-width: 344px) and (min-height: 674px) { .home { --below-words: 17px; --name: 266px; } }
 @media (max-width: 374px) { .button.mail .icon { display: none; } }
-@media (max-width: 327px) { .home { --edge: 16px; } .also { letter-spacing: -.016em; } }
+@media (max-width: 327px) { .home { --edge: 12px; --logo: 20px; } .also { letter-spacing: -.016em; } }
 
-/* From here on all logos fit in one row. */
 @media (min-width: 560px) {
-  .home { --columns: 11; --row: min(100vw - 2 * var(--edge), 540 * var(--u)); --logo: calc(15 * round(nearest, 2.4px * var(--scale), 1px)); --label: 28px; --above-logos: calc(40px - var(--logo)); }
+  .home { --edge: 20px; --row: min(100vw - 2 * var(--edge), 540 * var(--u)); --logo: calc(15 * round(nearest, 2.4px * var(--scale), 1px)); --label: 28px; --below-logo: 2px; --above-logos: calc(40px - var(--logo)); }
   .reach { max-width: var(--row); }
   .label { top: 2px; line-height: 20px; }
 }
@@ -102,10 +102,9 @@
   .logos { --between: round(down, calc((var(--row) - var(--logo)) / (var(--columns) - 1) - var(--tap)), var(--dot)); display: flex; flex-wrap: wrap; justify-content: center; column-gap: var(--between); }
   .logos div { display: flex; column-gap: var(--between); }
 }
-@media (max-width: 559.98px) { /* five logos above, six below */
-  .social { width: 100%; justify-content: center; }
-  .logos .social a .label { left: 50%; translate: -50% 0; }
-  .gaming a:first-child .label { left: calc(-1 * var(--over)); translate: none; }
+@media (max-width: 559.98px) { /* the outer two reach to the edge of the screen */
+  .social a:first-child::before, .payment a:last-child::before { content: ""; position: absolute; inset: 0 0 0 calc(-1 * var(--edge) - var(--over)); }
+  .payment a:last-child::before { inset: 0 calc(-1 * var(--edge) - var(--over)) 0 0; }
 }
 
 /* Large upright windows: words, buttons and logos grow with the name, and the portrait takes the height they leave.

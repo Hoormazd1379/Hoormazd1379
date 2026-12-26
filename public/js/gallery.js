@@ -1,5 +1,6 @@
 // The photo wall. All photos in a row share one height, every row ends flush with both edges, and every photo keeps its shape and its place in the order.
 // The server puts the first photos into the page. "Show more" adds the rest, which waits in the page as a list.
+import { openLarge } from './large-photo.js';
 import { buildPictures } from './pictures.js';
 
 const BATCH = 24; // photos per press on "Show more"
@@ -10,6 +11,7 @@ const list = wall.querySelector('ul');
 const button = document.getElementById('more');
 const status = document.getElementById('status');
 const waiting = JSON.parse(document.getElementById('more-photos').textContent);
+const photos = [...list.children].map(readItem).concat(waiting); // all of them, in the order of the wall
 
 const batches = []; // each batch is laid out by itself, so the rows above never move
 let laidOutWidth = 0;
@@ -129,6 +131,20 @@ function addBatch(items) {
   button.hidden = !waiting.length;
 }
 
+function readItem(item) {
+  const link = item.querySelector('a');
+  const image = item.querySelector('img');
+  const { large, width, height } = link.dataset;
+  return {
+    src: image.getAttribute('src'),
+    width: Number(image.getAttribute('width')),
+    height: Number(image.getAttribute('height')),
+    alt: image.alt,
+    href: link.href,
+    large: large && { src: large, width: Number(width), height: Number(height) },
+  };
+}
+
 function createItem(photo) {
   const item = document.createElement('li');
   const link = document.createElement('a');
@@ -162,4 +178,5 @@ if (list.children.length) {
   addBatch([...list.children]);
   new ResizeObserver(() => { if (wall.clientWidth !== laidOutWidth) layOut(); }).observe(wall);
   document.fonts.ready.then(() => layOut());
+  openLarge(list, photos);
 }

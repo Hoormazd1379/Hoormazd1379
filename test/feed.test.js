@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
 import sharp from 'sharp';
 import { createFeed } from '../server/instagram/feed.js';
-import { isInstagramAddress, shrink } from '../server/instagram/picture.js';
+import { isInstagramAddress, makeCopies } from '../server/instagram/picture.js';
 import { describe } from '../server/instagram/posts.js';
 import { createPost, startFakeInstagram } from './fake-instagram.js';
 
@@ -46,18 +46,19 @@ test('loads every post, new ones first, then the given order', async () => {
   assert.deepEqual(altsOf(feed).slice(-2), ['Harbour 3', 'Harbour 9']);
   const [photo] = feed.getPhotos();
   assert.deepEqual([photo.width, photo.height], [576, 720]);
-  assert.ok(feed.getFile(photo.src.split('/').pop()).bytes.length > 0);
+  assert.deepEqual([photo.large.width, photo.large.height], [1080, 1350]);
+  for (const { src } of [photo, photo.large]) assert.ok(feed.getFile(src.split('/').pop()).bytes.length > 0);
 });
 
 test('adds a new post and removes a deleted one', async () => {
   const feed = open();
   await feed.check();
-  const [{ src }] = feed.getPhotos();
+  const [{ src, large }] = feed.getPhotos();
   fake.posts = [createPost(13), ...fake.posts.slice(1)];
   await feed.check();
   assert.equal(altsOf(feed)[0], 'Harbour 13');
   assert.ok(!altsOf(feed).includes('Harbour 12'));
-  assert.equal(feed.getFile(src.split('/').pop()), undefined);
+  for (const gone of [src, large.src]) assert.equal(feed.getFile(gone.split('/').pop()), undefined);
 });
 
 test('believes a sudden big loss only the second time', async () => {
@@ -85,15 +86,17 @@ test('keeps the photos when the token dies or Instagram is down', async () => {
   assert.equal(feed.isHealthy(), false);
 });
 
-test('small copies are turned the right way, never cropped or enlarged, and hold no camera data', async () => {
-  const image = sharp({ create: { width: 1500, height: 1000, channels: 3, background: '#777' } });
+test('copies are turned the right way, never cropped or enlarged, and hold no camera data', async () => {
+  const image = sharp({ create: { width: 3000, height: 2000, channels: 3, background: '#777' } });
   const turned = await image.withExif({ IFD0: { Make: 'Camera', Orientation: '6' } }).jpeg().toBuffer();
-  const copy = await shrink(await sharp(turned).withMetadata({ orientation: 6 }).toBuffer());
-  const info = await sharp(copy.bytes).metadata();
-  assert.deepEqual([info.format, info.width, info.height, info.exif], ['webp', 480, 720, undefined]);
-  const small = await shrink(await sharp({ create: { width: 300, height: 200, channels: 3, background: '#777' } }).png().toBuffer());
-  assert.deepEqual([small.width, small.height], [300, 200]);
-  await assert.rejects(shrink(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>')), /not-a-picture/);
+  const { wall, large } = await makeCopies(await sharp(turned).withMetadata({ orientation: 6 }).toBuffer());
+  for (const [copy, width, height] of [[wall, 480, 720], [large, 1365, 2048]]) {
+    const info = await sharp(copy.bytes).metadata();
+    assert.deepEqual([info.format, info.width, info.height, info.exif], ['webp', width, height, undefined]);
+  }
+  const small = await makeCopies(await sharp({ create: { width: 300, height: 200, channels: 3, background: '#777' } }).png().toBuffer());
+  for (const copy of [small.wall, small.large]) assert.deepEqual([copy.width, copy.height], [300, 200]);
+  await assert.rejects(makeCopies(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>')), /not-a-picture/);
 });
 
 test('only loads pictures from Instagram', () => {

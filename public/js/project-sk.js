@@ -186,7 +186,7 @@ async function start() {
 const near = new IntersectionObserver(([entry]) => {
   if (!entry.isIntersecting) return;
   near.disconnect();
-  if (reducedMotion.matches) start().catch(() => {});
+  if (!shot.classList.contains('waiting')) start().catch(() => {}); // they already stand there
   else shot.addEventListener('built', () => start().catch(() => {}), { once: true });
 }, { rootMargin: '300px' });
 near.observe(drawing);

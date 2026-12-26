@@ -7,7 +7,10 @@ const FIRST_PHOTOS = 14; // in the page itself. "Show more" brings the rest.
 const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escape = (value) => String(value).replace(/[&<>"']/g, (character) => ESCAPES[character]);
 
-const photoItem = (photo) => `      <li><a href="${escape(photo.href)}"><span class="shot"><img src="${escape(photo.src)}" width="${photo.width}" height="${photo.height}" loading="lazy" decoding="async" alt="${escape(photo.alt)}"></span></a></li>`;
+// The backup photos have no large copy.
+const largeCopy = ({ large }) => (large ? ` data-large="${escape(large.src)}" data-width="${large.width}" data-height="${large.height}"` : '');
+
+const photoItem = (photo) => `      <li><a href="${escape(photo.href)}"${largeCopy(photo)}><span class="shot"><img src="${escape(photo.src)}" width="${photo.width}" height="${photo.height}" loading="lazy" decoding="async" alt="${escape(photo.alt)}"></span></a></li>`;
 
 export function createPages(directory, addVersions) {
   const read = (name) => readFileSync(join(directory, name), 'utf8');

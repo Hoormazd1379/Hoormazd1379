@@ -1,9 +1,11 @@
 // Falling squares build every picture once, when it scrolls into view. Then the real picture comes through and stays.
+// All of it takes about two thirds of a second, and everything slow has happened before the picture is in view.
 
 const INK = 0xff000000; // colours as the canvas stores them: alpha, blue, green, red
 const PAPER = 0xfff7f7f7;
 const PIXEL_RATIO = Math.max(1, Math.min(3, devicePixelRatio || 1));
 const SQUARE = Math.max(1, Math.round((innerWidth < 700 ? 1.5 : 2) * PIXEL_RATIO - 0.01)) / PIXEL_RATIO; // whole screen pixels
+const OPEN_SECONDS = 0.25; // how long the squares take to open onto the picture
 export const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; // the order in which squares open onto the picture
 
 export const whenLoaded = (image) => (image.complete && image.naturalWidth
@@ -62,8 +64,8 @@ export function dither(pixels, width, height) {
   return black;
 }
 
-// Prepares a picture in three steps, one per frame, so that no frame has to do it all.
-function* build(shot) {
+// Prepares a picture in steps, one per frame, so that no frame has to do it all. Returns the function that plays it.
+function* prepare(shot) {
   const image = shot.firstElementChild;
   const isDrawing = 'light' in shot.dataset; // white squares on black, already in squares
   const box = shot.getBoundingClientRect();
@@ -83,7 +85,6 @@ function* build(shot) {
   canvas.className = 'pixels';
   canvas.setAttribute('aria-hidden', 'true');
   if (!isDrawing) Object.assign(canvas.style, { width: `${width * SQUARE}px`, height: `${height * SQUARE}px`, left: `${left}px`, top: `${top}px` });
-  shot.append(canvas);
   const context = canvas.getContext('2d');
   const frameImage = context.createImageData(width, height);
   const pixels = new Uint32Array(frameImage.data.buffer);
@@ -94,13 +95,13 @@ function* build(shot) {
   let falling = falls.reduce((sum, value) => sum + value, 0);
   const place = new Uint32Array(falling);
   const now = new Float32Array(falling);
-  const speed = new Float32Array(falling).fill(height * 0.6);
+  const speed = new Float32Array(falling).fill(height * 1.5);
   const wait = new Float32Array(falling);
   for (let i = 0, square = 0; i < width * height; i++) {
     if (!falls[i]) continue;
     place[square] = i;
     now[square] = -2 - Math.random() * 8;
-    wait[square++] = ((height - Math.floor(i / width)) / height) * 0.35 + Math.random() * 0.4;
+    wait[square++] = ((height - Math.floor(i / width)) / height) * 0.12 + Math.random() * 0.16;
   }
 
   const fall = (seconds) => {
@@ -113,7 +114,7 @@ function* build(shot) {
       let y = now[square];
       let velocity = speed[square];
       if (delay <= 0) {
-        velocity += height * 4 * seconds;
+        velocity += height * 16 * seconds;
         y += velocity * seconds;
         if (y >= row) {
           settled[i] = pixels[i] = ink;
@@ -133,11 +134,12 @@ function* build(shot) {
   const finish = () => {
     shot.classList.remove('waiting');
     canvas.remove();
+    shot.play = null; // lets go of the squares
     shot.dispatchEvent(new Event('built'));
     outOfSight.unobserve(shot);
   };
 
-  let last = performance.now();
+  let last;
   let sinceBuilt = 0;
   const step = (time) => {
     if (shot.isAway) return finish();
@@ -148,19 +150,23 @@ function* build(shot) {
       if (isDrawing) return finish();
       shot.classList.remove('waiting');
       sinceBuilt += seconds;
-      const open = ((sinceBuilt - 0.3) / 0.7) * 16; // a short look at the squares, then one after the other opens onto the picture
+      const open = (sinceBuilt / OPEN_SECONDS) * 16; // one square after the other opens onto the picture
       if (open >= 16) return finish();
-      if (open <= 0 && sinceBuilt > seconds) return requestAnimationFrame(step); // nothing new to draw
-      for (let y = 0, i = 0; open > 0 && y < height; y++) {
+      for (let y = 0, i = 0; y < height; y++) {
         for (let x = 0; x < width; x++, i++) if (BAYER[(y & 3) * 4 + (x & 3)] < open) pixels[i] = 0;
       }
     }
     context.putImageData(frameImage, 0, 0);
     return requestAnimationFrame(step);
   };
-  shot.isAway = false;
-  outOfSight.observe(shot);
-  step(last);
+  return () => {
+    if (Math.abs(shot.clientWidth - box.width) > 1) return finish(); // the window has changed since: just show the picture
+    shot.append(canvas);
+    shot.isAway = false;
+    outOfSight.observe(shot);
+    last = performance.now();
+    step(last);
+  };
 }
 
 // A picture that scrolls out of sight is simply there when it comes back.
@@ -178,8 +184,13 @@ function enqueue(shot) {
   let steps;
   queue.push(() => {
     try {
-      steps ??= build(shot);
-      return steps.next().done;
+      steps ??= prepare(shot);
+      const { done, value } = steps.next();
+      if (done) {
+        shot.play = value;
+        if (shot.isWanted) shot.play();
+      }
+      return done;
     } catch {
       shot.classList.remove('waiting');
       return true;
@@ -188,14 +199,25 @@ function enqueue(shot) {
   if (queue.length === 1) requestAnimationFrame(work);
 }
 
+// A little before a picture comes into view it is loaded and prepared.
+const near = new IntersectionObserver((entries) => {
+  for (const { isIntersecting, target } of entries) {
+    if (!isIntersecting) continue;
+    near.unobserve(target);
+    const image = target.firstElementChild;
+    image.loading = 'eager';
+    whenLoaded(image).then(() => image.decode()).catch(() => {}).then(() => enqueue(target));
+  }
+}, { rootMargin: '100% 0px' });
+
 const inSight = new IntersectionObserver((entries) => {
   for (const { isIntersecting, target } of entries) {
     if (!isIntersecting) continue;
     inSight.unobserve(target);
-    const image = target.firstElementChild;
-    whenLoaded(image).then(() => image.decode()).catch(() => {}).then(() => enqueue(target));
+    target.isWanted = true;
+    target.play?.();
   }
-}, { threshold: 0.2 });
+}, { threshold: 0.1 });
 
 export function buildPictures(root) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -204,6 +226,7 @@ export function buildPictures(root) {
     if (image.complete && !image.naturalWidth) continue; // it has already failed: its words show
     shot.classList.add('waiting');
     image.addEventListener('error', () => shot.classList.remove('waiting'));
+    near.observe(shot);
     inSight.observe(shot);
   }
 }

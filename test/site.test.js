@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import { createApp } from '../server/app.js';
 
-const photo = (number) => ({ src: `/gallery-photos/${number}.webp`, width: 576, height: 720, alt: `"Quoted" </script> ${number}`, href: 'https://www.instagram.com/p/a/' });
+const photo = (number) => ({ src: `/gallery-photos/${number}.webp`, width: 576, height: 720, alt: `"Quoted" </script> ${number}`, href: 'https://www.instagram.com/p/a/', large: { src: `/gallery-photos/${number}-large.webp`, width: 1638, height: 2048 } });
 let photos = Array.from({ length: 40 }, (_, i) => photo(i + 1));
 const feed = { getPhotos: () => photos, getFile: (name) => (name === '1.webp' ? { bytes: Buffer.from('picture') } : undefined), isHealthy: () => true };
 
@@ -69,9 +69,14 @@ test('the first 14 photos are in the page, the rest waits as a list', async () =
   };
   const [count, more, html] = await read();
   assert.deepEqual([count, more.length], [14, 26]);
-  assert.equal(more[0].alt, photo(15).alt);
+  assert.deepEqual(more[0], photo(15));
+  assert.ok(html.includes('data-large="/gallery-photos/1-large.webp" data-width="1638" data-height="2048"'));
   assert.ok(html.includes('alt="&quot;Quoted&quot; &lt;/script&gt; 1"'));
   photos = photos.slice(0, 18);
   const [all, none] = await read();
   assert.deepEqual([all, none.length], [18, 0]);
+  photos = [{ ...photo(1), large: undefined }]; // like the backup photos
+  const [one, , page] = await read();
+  assert.equal(one, 1);
+  assert.ok(!page.includes('data-large'));
 });

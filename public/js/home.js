@@ -445,5 +445,8 @@ async function start() {
   watchSize();
 }
 
+// Safari on iPhones only shows a link as pressed when something listens for touches.
+addEventListener('touchstart', () => {}, { passive: true });
+
 if (face.complete && face.naturalWidth) start();
 else face.addEventListener('load', start, { once: true });
