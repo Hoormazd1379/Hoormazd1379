@@ -20,6 +20,7 @@ const button = document.createElement('button');
 const picture = new Image();
 const canvas = document.createElement('canvas');
 const context = canvas.getContext('2d');
+const cells = document.createElement('canvas'); // the picture with one pixel per square
 
 let goal = 0; // 0 is the letters, 1 is the picture
 let turned = 0; // how far the squares are on their way
@@ -67,23 +68,34 @@ function layOut() {
   };
   canvas.width = width;
   canvas.height = height;
+  cells.width = columns;
+  cells.height = rows;
   scene = { width, height, letterSize, size, columns, rows, black, total, from: inRows(from, 1), to: inRows(to, -1) };
 }
 
+// While the painted picture comes through: more and more squares are left out. One small image, enlarged, because
+// drawing every square by itself is far too slow in Safari.
+function drawOpening() {
+  const { width, height, size, columns, rows, black } = scene;
+  const small = cells.getContext('2d');
+  const image = small.createImageData(columns, rows);
+  const pixels = new Uint32Array(image.data.buffer);
+  for (let i = 0; i < pixels.length; i++) {
+    const threshold = BAYER[(Math.floor(i / columns) & 3) * 4 + ((i % columns) & 3)];
+    if (threshold >= opened * 16) pixels[i] = black[i] ? 0xff000000 : 0xfff7f7f7;
+  }
+  small.putImageData(image, 0, 0);
+  context.clearRect(0, 0, width, height);
+  context.imageSmoothingEnabled = false;
+  context.drawImage(cells, 0, 0, columns * size, rows * size);
+}
+
 function draw() {
-  const { width, height, letterSize, size, columns, rows, black, total, from, to } = scene;
+  if (turned === 1) return drawOpening();
+  const { width, height, letterSize, size, total, from, to } = scene;
   context.fillStyle = '#000';
   context.fillRect(0, 0, width, height);
   context.fillStyle = '#f7f7f7';
-  if (turned === 1) {
-    for (let i = 0; i < columns * rows; i++) {
-      const x = i % columns;
-      const y = Math.floor(i / columns);
-      if (BAYER[(y & 3) * 4 + (x & 3)] < opened * 16) context.clearRect(x * size, y * size, size, size);
-      else if (!black[i]) context.fillRect(x * size, y * size, size, size);
-    }
-    return;
-  }
   for (let i = 0; i < total * 2; i += 2) {
     const turn = smooth(clamp(turned * 1.6 - (0.6 * from[i + 1]) / height));
     const cos = Math.cos((turn * Math.PI) / 2);
