@@ -16,7 +16,7 @@
 @media (max-width: 899px) { .top { padding-bottom: 20px; } .top li a { color: var(--quiet); } }
 .top li a:hover { text-decoration: underline; }
 @media (min-width: 600px) { .top ul { display: flex; } }
-.photos, .past { scroll-margin-top: calc(48px - var(--step)); } /* the menu stops just above the line, not above the white space before it */
+.photos, .past { scroll-margin-top: calc(48px - var(--step)); } /* the menu stops just above the line or the title, not above the white space before it */
 
 /* Homarjo ----------------------------------------------------------------- */
 .homarjo { position: relative; overflow-x: clip; }
@@ -60,8 +60,8 @@ html:not(.js) .block::before { bottom: calc(100% - 1px); }
 @media screen { .shot.waiting img { opacity: 0; } }
 
 .games, .photos, .past { padding: var(--step) var(--pad) 0; }
-/* A line opens every part that follows Homarjo. The first one carries words, like "Our game". */
-.outside::before, .photos::before, .past::before { content: ""; display: block; border-top: 1px solid var(--ink); margin-bottom: 40px; }
+/* A line opens "Outside Homarjo", with words like "Our game", and Photography, without words. */
+.outside::before, .photos::before { content: ""; display: block; border-top: 1px solid var(--ink); margin-bottom: 40px; }
 .work h2.outside { font-size: calc(24 * var(--u)); letter-spacing: -.01em; line-height: 1.2; padding: var(--step) var(--pad) 0; }
 .work .outside::before { margin-bottom: 14px; }
 .outside + .games { padding-top: 40px; scroll-margin-top: 84px; } /* the menu shows the line too */
@@ -230,7 +230,7 @@ html:has(.large[open]) { overflow: hidden; scrollbar-gutter: stable; }
   .software ul { margin-top: 6px; display: grid; align-content: space-between; }
   .software li { padding: 24px 0 22px; }
 
-  .photos::before, .past::before { margin-bottom: 56px; }
+  .photos::before { margin-bottom: 56px; }
   .work h2.outside { font-size: calc(27 * var(--u)); }
   .work .outside::before { margin-bottom: 16px; }
   .outside + .games { padding-top: 56px; scroll-margin-top: 100px; }
