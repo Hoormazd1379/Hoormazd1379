@@ -7,10 +7,16 @@
 .work h2:not(.word) { font-size: calc(min(36px, 9.2vw) * var(--scale)); padding-bottom: .2em; }
 
 .top { padding: 0 calc(var(--pad) - 12px); }
-.top a { display: inline-flex; align-items: center; gap: 14px; height: 64px; padding: 10px 12px; font-size: max(var(--min), 17 * var(--u)); text-decoration: none; }
-.top a:hover span { text-decoration: underline; }
-.top a:focus-visible { outline-offset: -6px; }
+.top > a { display: inline-flex; align-items: center; gap: 14px; height: 64px; padding: 10px 12px; font-size: max(var(--min), 17 * var(--u)); text-decoration: none; }
+.top > a:hover span { text-decoration: underline; }
+.top > a:focus-visible { outline-offset: -6px; }
 .top img { width: calc(46 * var(--u)); height: auto; }
+.top ul { display: grid; grid-template-columns: auto auto; justify-content: start; column-gap: min(34px, 8vw); padding: 0 12px; }
+.top li a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+@media (max-width: 899px) { .top { padding-bottom: 20px; } .top li a { color: var(--quiet); } }
+.top li a:hover { text-decoration: underline; }
+@media (min-width: 600px) { .top ul { display: flex; } }
+.photos, .past { scroll-margin-top: calc(48px - var(--step)); } /* the menu stops just above the line, not above the white space before it */
 
 /* Homarjo ----------------------------------------------------------------- */
 .homarjo { position: relative; overflow-x: clip; }
@@ -30,8 +36,8 @@ html:not(.js) .block::before { bottom: calc(100% - 1px); }
 .visit { display: inline-flex; align-items: center; min-height: max(44px, 52 * var(--u)); padding: 0 22px; margin-top: 18px; background: #f7f7f7; color: #000; font-weight: 500; font-size: max(var(--min), 16 * var(--u)); line-height: 1; }
 .visit:hover { background: #fff; }
 .side { margin-top: var(--inner); border-top: 1px solid #f7f7f7; padding-top: 14px; }
-.side h3 { font-size: calc(36 * var(--u)); padding-bottom: .15em; }
-.side h4 { font-size: calc(24 * var(--u)); padding-bottom: .1em; }
+.work .side h3 { font-size: max(var(--min), 18 * var(--u)); font-weight: 400; letter-spacing: 0; line-height: 1.2; color: #bdbdbd; }
+.side h4 { font-size: calc(28 * var(--u)); padding-bottom: .1em; }
 .side p { margin-top: 4px; }
 .drawing { position: relative; margin: 22px 0 18px; width: calc(var(--sk) * 133); max-width: 100%; }
 .company-games h4 { font-size: calc(44 * var(--u)); letter-spacing: -.03em; }
@@ -43,6 +49,7 @@ html:not(.js) .block::before { bottom: calc(100% - 1px); }
 .drawing.open button img { visibility: visible; }
 .drawing.turned .shot { visibility: hidden; }
 .software li { padding: 20px 0 18px; border-bottom: 1px solid #6e6e6e; }
+.software li:first-child { padding-top: 14px; }
 .software li:last-child { border: 0; padding-bottom: 0; }
 .software a, .games a, .lens a { display: inline-flex; align-items: center; min-height: 44px; }
 
@@ -53,14 +60,19 @@ html:not(.js) .block::before { bottom: calc(100% - 1px); }
 @media screen { .shot.waiting img { opacity: 0; } }
 
 .games, .photos, .past { padding: var(--step) var(--pad) 0; }
+/* A line opens every part that follows Homarjo. The first one carries words, like "Our game". */
+.outside::before, .photos::before, .past::before { content: ""; display: block; border-top: 1px solid var(--ink); margin-bottom: 40px; }
+.work h2.outside { font-size: calc(24 * var(--u)); letter-spacing: -.01em; line-height: 1.2; padding: var(--step) var(--pad) 0; }
+.work .outside::before { margin-bottom: 14px; }
+.outside + .games { padding-top: 40px; scroll-margin-top: 84px; } /* the menu shows the line too */
 
-/* Games: a chequerboard of pictures and words. A new game is one new <li>, nothing else: the grid counts the games
-   and picks its columns (--columns) and the width of the title (--title, in columns) so that every row is full. */
-.games { --columns: 1; --title: 1; --gap: 60px; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: var(--gap); }
+/* Games: pictures and words by turns, under a title with its line. A new game is one new <li>, nothing else: the grid
+   counts the games and picks the columns that leave the last row as full as it can. */
+.games { --columns: 1; --gap: 60px; --row: var(--gap); display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: var(--row) var(--gap); }
 .games ul { display: contents; }
 .title { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
 .work .title h2 { margin-top: -.12em; padding: 0; text-wrap: balance; }
-.games .title { grid-column: span var(--title); }
+.games .title { grid-column: 1 / -1; gap: 16px; }
 .games .title p { text-wrap: balance; }
 .games h3 { font-size: max(var(--min), 22 * var(--u)); padding-bottom: .2em; }
 .games li { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
@@ -74,26 +86,27 @@ html:not(.js) .block::before { bottom: calc(100% - 1px); }
 .frame { display: block; border: 1px solid var(--ink); padding: 4px; }
 @media (hover: hover) { .games li:has(a:hover) .frame { outline: 2px solid var(--black); } }
 
-@media (min-width: 700px) { /* 3 columns: 5, 8, 11 games beside a title of one column; 4, 7, 10 of two; 3, 6, 9 under a title of three */
-  .games { --columns: 3; --title: 3; --gap: 40px; row-gap: 92px; }
-  .games:has(li:nth-child(3n+1):last-child) { --title: 2; }
-  .games:has(li:nth-child(3n+2):last-child) { --title: 1; }
+@media (min-width: 700px) {
+  .games { --columns: 2; --gap: 40px; --row: 92px; }
+  .games:has(li:nth-child(3n):last-child) { --columns: 3; }
+  .games .title { margin-bottom: calc(44px - var(--row)); }
   .games li { display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; gap: 14px; }
   .games li:nth-child(odd) { justify-content: start; }
   .games .shot { aspect-ratio: 4 / 3; }
 }
-@media (min-width: 1100px) { /* 4 columns when they come out full: 7, 11 games and a title of one, 6, 10 and a title of two */
-  .work h2:not(.word) { font-size: calc(clamp(32px, 2.7vw, 48px) * var(--scale)); }
-  .games:has(li:nth-child(4n+3):last-child) { --columns: 4; --title: 1; }
-  .games:has(li:nth-child(4n+2):last-child) { --columns: 4; --title: 2; }
+@media (min-width: 900px) {
+  .games { --columns: 4; }
+  .games:has(li:is(:nth-child(3n), :nth-child(4n+1)):last-child) { --columns: 3; }
+  .games:has(li:nth-child(4n):last-child) { --columns: 4; }
+  .games .title p { font-size: max(var(--min), 18 * var(--u)); }
 }
-@media (min-width: 1280px) { /* 5 columns when they come out full: 4, 9 games and a title of one, 3, 8 and a title of two */
-  .games { --gap: 34px; row-gap: 104px; }
-  .games:has(li:nth-child(5n+4):last-child) { --columns: 5; --title: 1; }
-  .games:has(li:nth-child(5n+3):last-child) { --columns: 5; --title: 2; }
+@media (min-width: 1100px) { .work h2:not(.word) { font-size: calc(clamp(32px, 2.7vw, 48px) * var(--scale)); } }
+@media (min-width: 1280px) {
+  .games { --gap: 34px; --row: 104px; }
+  .games:has(li:nth-child(5n):last-child) { --columns: 5; }
 }
 @media (min-width: 1360px) { .games { --gap: 44px; } }
-@media (min-width: 1700px) { .games { --gap: 56px; row-gap: 116px; } }
+@media (min-width: 1700px) { .games { --gap: 56px; --row: 116px; } }
 
 /* Photos: whole pictures in rows of one height, flush at both edges. gallery.js works out the rows; without it the photos wrap like words.
    --size: height of the rows, 1.2 is 20% higher. --colour: 1 shows the photos in colour, 0 in black and white.
@@ -117,19 +130,17 @@ html:not(.js) .block::before { bottom: calc(100% - 1px); }
 .lens { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
 .lens a { position: relative; gap: 12px; line-height: 1.25; }
 .lens a::after { content: ""; position: absolute; inset: -6px -8px; }
-.ends { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
-.more { display: flex; align-items: center; justify-content: center; gap: 11px; min-height: max(44px, 48 * var(--u)); padding: 0 22px; border: 1px solid var(--ink); background: none; color: var(--ink); font-weight: 500; font-size: max(var(--min), 16 * var(--u)); line-height: 1; text-decoration: none; }
+.more { display: block; margin: 24px auto 0; min-height: max(44px, 48 * var(--u)); padding: 0 22px; border: 1px solid var(--ink); background: none; color: var(--ink); font-weight: 500; font-size: max(var(--min), 16 * var(--u)); line-height: 1; }
 .more[hidden] { display: none; }
 .more:active { background: var(--black); color: #fff; }
 @media (hover: hover) { .more:hover { background: var(--black); color: #fff; } }
-@media (max-width: 599px) { .ends { flex-direction: column; width: max-content; max-width: 100%; margin-inline: auto; } }
-@media (max-width: 350px) { .ends .more { padding: 0 12px; } .ends .icon { display: none; } }
-/* The title is as wide as a cell of the games above, so that the first photo stands under a game. */
-@media (min-width: 700px) { .photos { --gap: 12px; --height: 200px; --grow: 0; } .wall .title { width: calc((100% - 80px) / 3 + 28px); } .ends { margin-top: 32px; } }
+/* From 900px the title is as wide as one of four games above, so that the first photo stands under the second game. */
+@media (min-width: 700px) { .photos { --gap: 12px; --height: 200px; --grow: 0; } .wall .title { width: calc((100% - 80px) / 3 + 28px); } .more { margin-top: 32px; } }
+@media (min-width: 900px) { .wall .title { width: calc((100% - 120px) / 4 + 28px); } }
 @media (min-width: 1240px) { .photos { --height: 220px; } }
-@media (min-width: 1280px) { .wall .title { width: calc((100% - 136px) / 5 + 22px); } }
-@media (min-width: 1360px) { .wall .title { width: calc((100% - 176px) / 5 + 32px); } }
-@media (min-width: 1700px) { .wall .title { width: calc((100% - 224px) / 5 + 44px); } }
+@media (min-width: 1280px) { .wall .title { width: calc((100% - 102px) / 4 + 22px); } }
+@media (min-width: 1360px) { .wall .title { width: calc((100% - 132px) / 4 + 32px); } }
+@media (min-width: 1700px) { .wall .title { width: calc((100% - 168px) / 4 + 44px); } }
 @media (min-width: 1800px) { .photos { --height: 250px; } }
 
 /* One photo, whole, large and in its own colours. White, because many of the files have a white border. */
@@ -193,8 +204,13 @@ html:has(.large[open]) { overflow: hidden; scrollbar-gutter: stable; }
 
 /* Wide windows --------------------------------------------------------------- */
 @media (min-width: 900px) {
-  .work { --air: 112px; --inner: 124px; --step: 204px; --pad: round(max(clamp(40px, 5.6vw, 110px), (100vw - 1800px) / 2), 1px); }
-  .top a { height: 97px; padding-top: 26px; font-size: max(var(--min), 18 * var(--u)); }
+  .work { --air: 112px; --inner: 84px; --step: 204px; --pad: round(max(clamp(40px, 5.6vw, 110px), (100vw - 1800px) / 2), 1px); }
+  .top { display: flex; align-items: flex-start; justify-content: space-between; font-size: max(var(--min), 18 * var(--u)); }
+  .top > a { height: 97px; padding-top: 26px; font-size: inherit; }
+  .top nav { padding-top: 32px; }
+  .top ul { column-gap: min(34px, 3vw); }
+  .top > a, .top li a { white-space: nowrap; }
+  .top li a { min-height: 48px; }
   .top img { width: calc(64 * var(--u)); }
 
   .over { top: calc(var(--air) - 50px); font-size: calc(clamp(24px, 2vw, 32px) * var(--scale)); }
@@ -205,13 +221,19 @@ html:has(.large[open]) { overflow: hidden; scrollbar-gutter: stable; }
   .visit { margin-top: 26px; border: 2px solid #f7f7f7; font-size: max(var(--min), 18 * var(--u)); text-decoration: none; }
   .visit:active { background: #000; color: #f7f7f7; }
   @media (hover: hover) { .visit:hover { background: #000; color: #f7f7f7; } }
-  .side h3 { font-size: calc(52 * var(--u)); }
-  .side h4 { font-size: calc(28 * var(--u)); }
-  .drawing { margin: 34px 0 26px; }
+  .work .side h3 { font-size: max(var(--min), 19 * var(--u)); }
+  .side h4 { font-size: calc(clamp(32px, 2.9vw, 42px) * var(--scale)); padding-bottom: .16em; }
+  .software p { font-size: max(var(--min), 18 * var(--u)); }
+  .drawing { margin: 30px 0 26px; }
   .company-games h4 { font-size: calc(clamp(60px, 5.8vw, 84px) * var(--scale)); }
   .software { display: grid; grid-template-rows: auto 1fr; }
-  .software ul { margin-top: 18px; display: grid; align-content: space-between; }
+  .software ul { margin-top: 6px; display: grid; align-content: space-between; }
   .software li { padding: 24px 0 22px; }
+
+  .photos::before, .past::before { margin-bottom: 56px; }
+  .work h2.outside { font-size: calc(27 * var(--u)); }
+  .work .outside::before { margin-bottom: 16px; }
+  .outside + .games { padding-top: 56px; scroll-margin-top: 100px; }
 
   .past h2 { margin-bottom: 26px; }
   .groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(36px, 5vw, 90px); }
@@ -246,7 +268,7 @@ html:has(.large[open]) { overflow: hidden; scrollbar-gutter: stable; }
 @media (min-width: 1120px) { .work { --squares: 318; } }
 @media (min-width: 1400px) { .work { --squares: 283; --square: 3px; } }
 @media (min-width: 1700px) { .work { --squares: 318; } }
-@media (min-width: 1800px) { .work { --air: 136px; --inner: 140px; --step: 232px; --sk: round(nearest, 3.9px * var(--scale), var(--dot)); } }
+@media (min-width: 1800px) { .work { --air: 136px; --inner: 100px; --step: 232px; --sk: round(nearest, 3.9px * var(--scale), var(--dot)); } }
 @media (min-width: 1980px) { .work { --squares: 265; --square: 4px; } }
 
 @media (forced-colors: active) {
@@ -256,11 +278,13 @@ html:has(.large[open]) { overflow: hidden; scrollbar-gutter: stable; }
 /* On paper: black words on white, and nothing torn apart by the end of a page. */
 @media print {
   .block { background: none; color: #000; }
-  .block::after, .more, .large { display: none; }
+  .block::after, .top nav, .more, .large { display: none; }
   #crumbs { display: none !important; }
-  .role, .kind { color: var(--quiet); }
+  .role, .kind, .work .side h3 { color: var(--quiet); }
   .side { border-color: var(--ink); }
   .visit { border: 2px solid var(--black); }
   .games li, .group, .side li, .wall li { break-inside: avoid; }
   h2, h3, h4 { break-after: avoid; }
+  .outside { break-before: page; }
+  .photos { --height: 150px; }
 }
